@@ -1,0 +1,3435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Го вместе побухаем 🍻🎆</title>
+
+  <!-- Выразительные шрифты Google Fonts с надёжными системными фолбэками -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Rubik:wght@700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. БАЗОВЫЕ СТИЛИ И ПЕРЕМЕННЫЕ
+       ========================================================================== */
+    :root {
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.18, 1.32, 0.36, 1);
+      --ease-gate-open: cubic-bezier(0.2, 1.1, 0.34, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0f22;
+      color: #f8fafc;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       2. ГЛАВНАЯ СЦЕНА: НЕБО (СУМЕРКИ -> СИЯЮЩИЙ СОЛНЕЧНЫЙ ДЕНЬ) + SCREEN SHAKE
+       ========================================================================== */
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #090d20 0%, #161f3d 48%, #28304d 78%, #1e2438 100%);
+      touch-action: manipulation;
+      will-change: transform;
+    }
+
+    /* Сочная радостная тряска экрана на «ТЫДЫЩ!» */
+    .scene.is-shaking {
+      animation: screenShake 0.58s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      12% { transform: translate3d(-7px, -5px, 0) rotate(-0.7deg); }
+      25% { transform: translate3d(8px, 4px, 0) rotate(0.7deg); }
+      38% { transform: translate3d(-6px, 5px, 0) rotate(-0.5deg); }
+      52% { transform: translate3d(6px, -4px, 0) rotate(0.45deg); }
+      68% { transform: translate3d(-4px, 3px, 0) rotate(-0.25deg); }
+      84% { transform: translate3d(3px, -2px, 0) rotate(0.15deg); }
+    }
+
+    /* Слой яркого солнечного неба (лазурь + золото) */
+    .sky-day {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        #1e88e5 0%,
+        #38bdf8 34%,
+        #93e2ff 60%,
+        #fef08a 85%,
+        #fde68a 100%
+      );
+      transition: opacity 1.15s var(--ease-out-expo);
+    }
+
+    .scene.is-day .sky-day {
+      opacity: 1;
+    }
+
+    /* Золотая ослепительная вспышка в момент кульминации */
+    .sun-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 48;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle at 50% 52%,
+        rgba(255, 254, 240, 0.98) 0%,
+        rgba(254, 240, 138, 0.72) 36%,
+        rgba(251, 191, 36, 0) 76%
+      );
+    }
+
+    .sun-flash.flash-go {
+      animation: goldenFlash 1.1s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes goldenFlash {
+      0% { opacity: 0; transform: scale(0.72); }
+      16% { opacity: 0.95; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    /* ==========================================================================
+       3. НЕБЕСНЫЕ ЭЛЕМЕНТЫ: ЗВЁЗДЫ, ПОЛУМЕСЯЦ, УЛЫБАЮЩЕЕСЯ СОЛНЦЕ, ОБЛАКА, ПТИЦЫ
+       ========================================================================== */
+    .night-celestial {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 0.95s ease, transform 1.25s var(--ease-out-expo);
+    }
+
+    .scene.is-day .night-celestial {
+      opacity: 0;
+      transform: translateY(-28px);
+    }
+
+    .twinkle-star {
+      animation: starTwinkle 3.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .twinkle-star:nth-child(2n) { animation-duration: 2.5s; animation-delay: -1.1s; }
+    .twinkle-star:nth-child(3n) { animation-duration: 4s; animation-delay: -2.2s; }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 0.96; }
+    }
+
+    /* Восходящее улыбающееся солнце с вращающимися лучами */
+    .day-sun-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.05s ease;
+    }
+
+    .scene.is-day .day-sun-layer {
+      opacity: 1;
+    }
+
+    .sun-anchor {
+      position: absolute;
+      left: 50%;
+      bottom: 36%;
+      width: min(860px, 155vw);
+      height: min(860px, 155vw);
+      transform: translate(-50%, 54%) scale(0.4);
+      transition: transform 1.5s var(--ease-out-expo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scene.is-day .sun-anchor {
+      transform: translate(-50%, 8%) scale(1);
+    }
+
+    .sun-rays-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: spinSunRays 34s linear infinite;
+    }
+
+    @keyframes spinSunRays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .sun-core {
+      position: relative;
+      width: clamp(112px, 18vw, 176px);
+      height: clamp(112px, 18vw, 176px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 38%, #fffef5 0%, #fef08a 46%, #fbbf24 88%, rgba(251, 191, 36, 0) 100%);
+      box-shadow:
+        0 0 55px rgba(254, 240, 138, 0.95),
+        0 0 120px rgba(251, 191, 36, 0.75),
+        0 0 210px rgba(245, 158, 11, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sun-face-svg {
+      width: 56%;
+      height: 56%;
+      opacity: 0.72;
+      animation: sunBob 3.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes sunBob {
+      0% { transform: translateY(1px) scale(0.98); }
+      100% { transform: translateY(-2px) scale(1.04); }
+    }
+
+    /* Пушистые дневные облака */
+    .clouds-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-18px);
+      transition: opacity 1.25s ease 0.12s, transform 1.45s var(--ease-out-expo) 0.1s;
+    }
+
+    .scene.is-day .clouds-layer {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cloud {
+      position: absolute;
+      opacity: 0.9;
+      filter: drop-shadow(0 8px 14px rgba(56, 189, 248, 0.2));
+    }
+
+    .cloud-1 {
+      top: 6%;
+      left: -8%;
+      width: clamp(128px, 21vw, 235px);
+      animation: driftCloudRight 42s linear infinite;
+    }
+
+    .cloud-2 {
+      top: 14%;
+      right: -6%;
+      width: clamp(108px, 18vw, 205px);
+      animation: driftCloudLeft 48s linear infinite;
+    }
+
+    .cloud-3 {
+      top: 23%;
+      left: 16%;
+      width: clamp(82px, 13vw, 150px);
+      opacity: 0.78;
+      animation: driftCloudRight 36s linear infinite -12s;
+    }
+
+    @keyframes driftCloudRight {
+      0% { transform: translateX(-15vw); }
+      100% { transform: translateX(115vw); }
+    }
+
+    @keyframes driftCloudLeft {
+      0% { transform: translateX(15vw); }
+      100% { transform: translateX(-115vw); }
+    }
+
+    /* Задний Canvas для салютов в небе ЗА старым домиком (эффект глубины) */
+    #skyFireworksCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Стилизованные летящие птички */
+    .birds-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.9s ease 0.4s;
+    }
+
+    .scene.is-day .birds-layer {
+      opacity: 1;
+    }
+
+    .bird-flock {
+      position: absolute;
+      top: 18%;
+      left: -12%;
+      width: clamp(110px, 18vw, 175px);
+      animation: flyAcross 18s linear infinite;
+    }
+
+    .bird-wing {
+      transform-origin: center;
+      animation: flapWing 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes flyAcross {
+      0% { transform: translate(0, 14px) scale(0.9); }
+      50% { transform: translate(58vw, -22px) scale(1); }
+      100% { transform: translate(122vw, 6px) scale(0.88); }
+    }
+
+    @keyframes flapWing {
+      0% { transform: scaleY(1); }
+      100% { transform: scaleY(0.45); }
+    }
+
+    /* ==========================================================================
+       4. ИЛЛЮСТРАЦИЯ СТАРОГО ДОМА, ХОЛМОВ, ДЕРЕВА, ЦВЕТОВ И ТУМАНА
+       ========================================================================== */
+    .landscape-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .house-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 1280px;
+      display: block;
+      transition: filter 1.2s var(--ease-out-expo);
+      filter: brightness(0.62) saturate(0.55) hue-rotate(-14deg) contrast(1.06);
+    }
+
+    .scene.is-day .house-svg {
+      filter: brightness(1.08) saturate(1.24) hue-rotate(0deg) contrast(1.02);
+    }
+
+    /* Праздничный тёплый свет в окнах и двери дома днём */
+    .window-glow,
+    .door-warmth {
+      opacity: 0;
+      transition: opacity 0.95s ease 0.1s;
+    }
+
+    .scene.is-day .window-glow,
+    .scene.is-day .door-warmth {
+      opacity: 1;
+    }
+
+    /* Уютный дымок из кривой трубы днём */
+    .chimney-smoke {
+      opacity: 0;
+      transition: opacity 1.1s ease 0.3s;
+    }
+
+    .scene.is-day .chimney-smoke {
+      opacity: 0.78;
+    }
+
+    .smoke-puff {
+      animation: riseSmoke 4.5s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .smoke-puff-2 { animation-delay: -1.5s; }
+    .smoke-puff-3 { animation-delay: -3s; }
+
+    @keyframes riseSmoke {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      25% { opacity: 0.72; }
+      100% { transform: translate(26px, -68px) scale(1.6); opacity: 0; }
+    }
+
+    /* Распускающиеся цветы у дома и тропинки */
+    .day-flowers .flower {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 0.85s var(--ease-spring), opacity 0.6s ease;
+    }
+
+    .scene.is-day .day-flowers .flower {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .scene.is-day .day-flowers .flower:nth-child(2n) { transition-delay: 0.12s; }
+    .scene.is-day .day-flowers .flower:nth-child(3n) { transition-delay: 0.24s; }
+    .scene.is-day .day-flowers .flower:nth-child(4n) { transition-delay: 0.36s; }
+
+    /* Сумеречный стелющийся туман, рассеивающийся днём */
+    .mist-layer {
+      position: absolute;
+      left: -15%;
+      right: -15%;
+      bottom: 8%;
+      height: 36%;
+      z-index: 9;
+      pointer-events: none;
+      opacity: 0.56;
+      transition: opacity 1.1s ease, transform 1.3s ease;
+    }
+
+    .scene.is-day .mist-layer {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .mist-band {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 65%, rgba(148, 163, 184, 0.28), transparent 62%),
+        radial-gradient(ellipse at 72% 55%, rgba(100, 116, 139, 0.24), transparent 60%);
+      animation: driftMist 18s ease-in-out infinite alternate;
+    }
+
+    .mist-band-2 {
+      animation-duration: 24s;
+      animation-direction: alternate-reverse;
+      opacity: 0.7;
+    }
+
+    @keyframes driftMist {
+      0% { transform: translateX(-4%); }
+      100% { transform: translateX(4%); }
+    }
+
+    /* ==========================================================================
+       5. ПЕРЕДНИЙ ПЛАН: ДВУСТВОРЧАТЫЕ 3D-ВОРОТА (CSS 3D PERSPECTIVE)
+       ========================================================================== */
+    .gates-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: max(5.5vh, 42px);
+      pointer-events: none;
+    }
+
+    .gate-frame {
+      position: relative;
+      width: min(88vw, 490px);
+      height: min(54vh, 405px);
+      min-height: 250px;
+      perspective: 1200px;
+      perspective-origin: 50% 52%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Расширяющиеся золотые лучи сквозь щель ворот на кликах 1..5 */
+    .crack-light {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      width: 6px;
+      height: 88%;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 251, 235, 0) 0%,
+        #fef08a 18%,
+        #ffffff 55%,
+        #fde047 92%,
+        rgba(251, 191, 36, 0) 100%
+      );
+      box-shadow:
+        0 0 26px 9px rgba(253, 224, 71, 0.88),
+        0 0 70px 24px rgba(245, 158, 11, 0.58);
+      opacity: 0;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 0.32s ease, width 0.32s ease;
+    }
+
+    .scene.is-day .crack-light {
+      opacity: 0 !important;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Каменные столбы ворот с фонариками */
+    .gate-pillar {
+      position: relative;
+      width: clamp(32px, 7.5vw, 48px);
+      height: 100%;
+      z-index: 12;
+      flex-shrink: 0;
+      pointer-events: none;
+      transition: filter 1.15s var(--ease-out-expo);
+      filter: brightness(0.75) saturate(0.72);
+    }
+
+    .scene.is-day .gate-pillar {
+      filter: brightness(1.06) saturate(1.16);
+    }
+
+    .pillar-lantern-glow {
+      opacity: 0.35;
+      transition: opacity 0.75s ease;
+    }
+
+    .scene.is-day .pillar-lantern-glow {
+      opacity: 0.98;
+    }
+
+    /* Кликабельный проём ворот */
+    .gate-opening {
+      position: relative;
+      flex: 1;
+      height: 94%;
+      display: flex;
+      transform-style: preserve-3d;
+      z-index: 10;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* После раскрытия клики проходят на дневное небо, чтобы запускать салют */
+    .scene.is-day .gate-opening {
+      pointer-events: none;
+      cursor: default;
+    }
+
+    .gate-rattle-wrap {
+      position: relative;
+      width: 50%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .gate-rattle-wrap.rattling-left {
+      animation: rattleLeft 0.26s ease-out;
+    }
+
+    .gate-rattle-wrap.rattling-right {
+      animation: rattleRight 0.26s ease-out;
+    }
+
+    @keyframes rattleLeft {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      22% { transform: translate(-3.5px, -1px) rotate(-1.3deg); }
+      52% { transform: translate(3px, 1px) rotate(1.1deg); }
+      78% { transform: translate(-2px, 0) rotate(-0.6deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes rattleRight {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      22% { transform: translate(3.5px, -1px) rotate(1.3deg); }
+      52% { transform: translate(-3px, 1px) rotate(-1.1deg); }
+      78% { transform: translate(2px, 0) rotate(0.6deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .gate-leaf {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.34s var(--ease-out-expo), filter 1.15s ease;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55));
+    }
+
+    .gate-leaf-left {
+      transform-origin: left center;
+      transform: rotateY(0deg);
+    }
+
+    .gate-leaf-right {
+      transform-origin: right center;
+      transform: rotateY(0deg);
+    }
+
+    /* Резкий и широкий размах на ±125° на 6-й клик */
+    .scene.is-day .gate-leaf {
+      transition: transform 0.95s var(--ease-gate-open), filter 1.1s ease;
+    }
+
+    .scene.is-day .gate-leaf-left {
+      transform: rotateY(-125deg);
+    }
+
+    .scene.is-day .gate-leaf-right {
+      transform: rotateY(125deg);
+    }
+
+    .gate-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .gate-face-back {
+      transform: rotateY(180deg);
+    }
+
+    .gate-cobweb {
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      transform-origin: top left;
+    }
+
+    .scene.is-day .gate-cobweb {
+      opacity: 0;
+      transform: scale(1.25);
+    }
+
+    .gate-opening:hover .gate-leaf {
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55)) brightness(1.08);
+    }
+
+    /* ==========================================================================
+       6. ПОДСКАЗКА И ИНДИКАТОР ПРОГРЕССА (6 КЛИКОВ)
+       ========================================================================== */
+    .gate-hint-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      z-index: 25;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .scene.is-day .gate-hint-wrap {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.74);
+      border: 1.5px solid rgba(253, 224, 71, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), 0 0 18px rgba(251, 191, 36, 0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: clamp(0.86rem, 2.5vw, 1rem);
+      font-weight: 700;
+      color: #fef3c7;
+      letter-spacing: 0.02em;
+      animation: hintPulse 2.1s ease-in-out infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 14px rgba(251, 191, 36, 0.2);
+      }
+      50% {
+        transform: scale(1.045);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.46), 0 0 28px rgba(253, 224, 71, 0.55);
+      }
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .p-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(254, 240, 138, 0.45);
+      transition: transform 0.3s var(--ease-spring), background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .p-dot.filled {
+      background: #fde047;
+      border-color: #fffbeb;
+      transform: scale(1.32);
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.98);
+    }
+
+    /* ==========================================================================
+       7. УДАРНЫЕ КОЛЬЦА СВЕТА (SHOCKWAVE) И ПРАЗДНИЧНАЯ ВСПЫШКА «ТЫДЫЩ! ✨💥»
+       ========================================================================== */
+    .shockwave-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 32;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .shockwave-ring {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.15);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .shockwave-ring.gold {
+      border: 7px solid #fef08a;
+      box-shadow:
+        0 0 32px rgba(253, 224, 71, 0.95),
+        inset 0 0 24px rgba(255, 255, 255, 0.9);
+      animation: shockwaveExpand 0.92s var(--ease-out-expo) forwards;
+    }
+
+    .shockwave-ring.rainbow {
+      border: 6px solid transparent;
+      background:
+        linear-gradient(transparent, transparent) padding-box,
+        conic-gradient(#f43f5e, #fb923c, #facc15, #4ade80, #38bdf8, #a855f7, #f43f5e) border-box;
+      filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.85));
+      animation: shockwaveExpand 1.15s var(--ease-out-expo) 0.1s forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% {
+        opacity: 0.96;
+        transform: translate(-50%, -50%) scale(0.2);
+        border-width: 10px;
+      }
+      65% {
+        opacity: 0.65;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(24);
+        border-width: 1px;
+      }
+    }
+
+    /* Мультяшно-праздничная вспышка «ТЫДЫЩ! ✨💥» */
+    .tydysh-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 38;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .tydysh-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f43f5e 0%, #f97316 48%, #facc15 100%);
+      border: 3.5px solid #fffbeb;
+      box-shadow:
+        0 10px 0 #9a3412,
+        0 18px 42px rgba(244, 63, 94, 0.55),
+        0 0 44px rgba(254, 240, 138, 0.95);
+      font-family: 'Rubik', 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.35rem, 5.2vw, 2.55rem);
+      letter-spacing: 0.04em;
+      color: #fffef7;
+      text-shadow:
+        0 3px 0 #9a3412,
+        0 0 18px rgba(255, 255, 255, 0.85);
+      opacity: 0;
+      transform: translateY(-22vh) scale(0.1) rotate(-14deg);
+    }
+
+    .tydysh-badge.pop {
+      animation: tydyshPop 1.38s cubic-bezier(0.16, 1.32, 0.34, 1) forwards;
+    }
+
+    @keyframes tydyshPop {
+      0% {
+        opacity: 0;
+        transform: translateY(-18vh) scale(0.1) rotate(-16deg);
+      }
+      24% {
+        opacity: 1;
+        transform: translateY(-23vh) scale(1.18) rotate(5deg);
+      }
+      42% {
+        opacity: 1;
+        transform: translateY(-22vh) scale(0.98) rotate(-3deg);
+      }
+      76% {
+        opacity: 1;
+        transform: translateY(-23vh) scale(1.03) rotate(1.5deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-29vh) scale(1.42) rotate(7deg);
+        filter: blur(5px);
+      }
+    }
+
+    /* ==========================================================================
+       8. ВЫЛЕТАЮЩАЯ ИЗ ДОМА НАДПИСЬ «ГО ВМЕСТЕ ПОБУХАЕМ»
+       ========================================================================== */
+    .flyout-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 96px;
+      pointer-events: none;
+    }
+
+    .flyout-banner {
+      position: relative;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(18vh) scale(0.05) perspective(700px) rotateX(24deg);
+      pointer-events: none;
+    }
+
+    .scene.is-day .flyout-banner {
+      animation: flyOutFromHouse 1.05s var(--ease-spring) 0.18s forwards;
+    }
+
+    @keyframes flyOutFromHouse {
+      0% {
+        opacity: 0;
+        transform: translateY(18vh) scale(0.05) perspective(700px) rotateX(26deg) rotate(-6deg);
+        filter: blur(8px);
+      }
+      34% {
+        opacity: 1;
+        filter: blur(0px);
+      }
+      72% {
+        opacity: 1;
+        transform: translateY(-4vh) scale(1.09) perspective(700px) rotateX(-4deg) rotate(1.5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(-2vh) scale(1) perspective(700px) rotateX(0deg) rotate(0deg);
+      }
+    }
+
+    .flyout-float {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: clamp(16px, 3.2vw, 26px) clamp(24px, 5vw, 48px);
+      border-radius: 34px;
+      background: radial-gradient(
+        circle at 50% 48%,
+        rgba(15, 23, 42, 0.24) 0%,
+        rgba(255, 251, 235, 0.28) 54%,
+        transparent 100%
+      );
+      animation: gentleBannerFloat 3.6s ease-in-out infinite 1.25s;
+    }
+
+    @keyframes gentleBannerFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .headline-halo {
+      position: absolute;
+      inset: -18px -28px;
+      border-radius: 999px;
+      background: radial-gradient(
+        ellipse,
+        rgba(255, 253, 240, 0.85) 0%,
+        rgba(253, 224, 71, 0.48) 44%,
+        rgba(251, 146, 60, 0) 76%
+      );
+      filter: blur(20px);
+      z-index: -1;
+      animation: haloPulse 2.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes haloPulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.09); opacity: 1; }
+    }
+
+    .headline-text {
+      margin: 0;
+      font-family: 'Rubik', 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.05rem, 7.6vw, 4.7rem);
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      color: #fffef5;
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 46%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.5px rgba(120, 53, 15, 0.35);
+      filter:
+        drop-shadow(0 4px 0 #92400e)
+        drop-shadow(0 12px 24px rgba(120, 53, 15, 0.58))
+        drop-shadow(0 0 28px rgba(254, 240, 138, 0.96));
+    }
+
+    .headline-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(120, 53, 15, 0.72);
+      border: 1.5px solid rgba(254, 240, 138, 0.85);
+      box-shadow: 0 8px 20px rgba(120, 53, 15, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fef9c3;
+      font-size: clamp(0.8rem, 2.6vw, 1.02rem);
+      font-weight: 700;
+      letter-spacing: 0.015em;
+    }
+
+    /* Парящие кружки и звёздочки вокруг надписи */
+    .orbit-decor {
+      position: absolute;
+      font-size: clamp(1.6rem, 4.2vw, 2.8rem);
+      filter: drop-shadow(0 6px 14px rgba(180, 83, 9, 0.45));
+      animation: orbitBob 2.5s ease-in-out infinite alternate;
+    }
+
+    .orbit-beer-left {
+      left: clamp(-14px, -3vw, -36px);
+      top: clamp(-22px, -3.5vw, -32px);
+      animation-delay: -0.4s;
+    }
+
+    .orbit-beer-right {
+      right: clamp(-14px, -3vw, -36px);
+      bottom: clamp(-12px, -2vw, -22px);
+      animation-delay: -1.3s;
+    }
+
+    .orbit-spark-1 {
+      right: clamp(-4px, -1vw, -18px);
+      top: clamp(-24px, -4vw, -36px);
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      animation-duration: 1.9s;
+    }
+
+    .orbit-spark-2 {
+      left: clamp(2px, 1vw, -12px);
+      bottom: clamp(-14px, -2.4vw, -26px);
+      font-size: clamp(1.15rem, 2.8vw, 1.85rem);
+      animation-duration: 2.2s;
+      animation-delay: -0.9s;
+    }
+
+    @keyframes orbitBob {
+      0% { transform: translateY(0) rotate(-10deg) scale(0.95); }
+      100% { transform: translateY(-10px) rotate(10deg) scale(1.12); }
+    }
+
+    /* ==========================================================================
+       9. НИЖНИЕ КНОПКИ ПОСЛЕ РАСКРЫТИЯ + ТОСТ + КНОПКА ЗВУКА
+       ========================================================================== */
+    .bottom-actions {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom, 14px));
+      transform: translate(-50%, 34px);
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: min(95vw, 620px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease 0.95s, transform 0.72s var(--ease-out-expo) 0.95s;
+    }
+
+    .scene.is-day .bottom-actions {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 19px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(0.84rem, 2.5vw, 0.95rem);
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, background-color 0.22s ease;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.94);
+    }
+
+    .pill-btn-primary {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(234, 88, 12, 0.94));
+      color: #fffbeb;
+      box-shadow: 0 10px 26px rgba(180, 83, 9, 0.42), 0 0 18px rgba(253, 224, 71, 0.48);
+    }
+
+    .pill-btn-primary:hover {
+      box-shadow: 0 14px 32px rgba(180, 83, 9, 0.52), 0 0 28px rgba(253, 224, 71, 0.72);
+    }
+
+    .pill-btn-boom {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.94), rgba(168, 85, 247, 0.92));
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(190, 24, 93, 0.4), 0 0 18px rgba(244, 114, 182, 0.48);
+    }
+
+    .pill-btn-boom:hover {
+      box-shadow: 0 14px 32px rgba(190, 24, 93, 0.54), 0 0 28px rgba(244, 114, 182, 0.72);
+    }
+
+    .pill-btn-secondary {
+      background: rgba(15, 23, 42, 0.56);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+    }
+
+    .pill-btn-secondary:hover {
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    /* Кнопка звука в правом верхнем углу */
+    .sound-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top, 14px));
+      right: max(14px, env(safe-area-inset-right, 14px));
+      z-index: 56;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .sound-btn:hover {
+      transform: scale(1.08);
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Подсказка-подмигивание сверху после раскрытия, что по небу можно пускать салют */
+    .sky-tap-tip {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top, 16px));
+      left: 50%;
+      transform: translate(-50%, -20px);
+      z-index: 46;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: clamp(0.72rem, 2.2vw, 0.84rem);
+      font-weight: 700;
+      color: #fffbeb;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease 1.8s, transform 0.7s var(--ease-out-expo) 1.8s;
+    }
+
+    .scene.is-day .sky-tap-tip {
+      opacity: 0.92;
+      transform: translate(-50%, 0);
+    }
+
+    /* Всплывающее слово при каждом клике по воротам */
+    .click-pop-word {
+      position: fixed;
+      z-index: 46;
+      pointer-events: none;
+      font-family: 'Rubik', 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.96rem, 3.2vw, 1.28rem);
+      color: #fef08a;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.82), 0 0 16px rgba(251, 191, 36, 0.85);
+      white-space: nowrap;
+      animation: popWordRise 0.95s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes popWordRise {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -14px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -58px) scale(0.96); }
+    }
+
+    /* Радостный тост-штамп при клике «Я в деле!» */
+    .cheer-toast {
+      position: fixed;
+      top: 12%;
+      left: 50%;
+      transform: translate(-50%, -20px) scale(0.8);
+      z-index: 54;
+      padding: 13px 24px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255, 251, 235, 0.97), rgba(254, 240, 138, 0.96));
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 16px 40px rgba(146, 64, 14, 0.42), 0 0 34px rgba(253, 224, 71, 0.9);
+      color: #78350f;
+      font-family: 'Rubik', 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.96rem, 3.3vw, 1.3rem);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      max-width: 90vw;
+      transition: opacity 0.35s ease, transform 0.45s var(--ease-spring);
+    }
+
+    .cheer-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1) rotate(-1.8deg);
+    }
+
+    /* Передний полноэкранный Canvas для салюта, конфетти, серпантина, искр и боке */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    /* Адаптация для невысоких экранов */
+    @media (max-height: 640px) {
+      .gate-frame {
+        height: 56vh;
+        min-height: 215px;
+      }
+      .gates-stage {
+        padding-bottom: 16px;
+      }
+      .gate-hint-wrap {
+        margin-top: 8px;
+      }
+      .flyout-stage {
+        padding-bottom: 84px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .pill-btn {
+        padding: 10px 14px;
+        font-size: 0.82rem;
+      }
+      .sky-tap-tip {
+        max-width: calc(100vw - 120px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="scene" class="scene" aria-live="polite">
+    <!-- Слой солнечного дня -->
+    <div class="sky-day" aria-hidden="true"></div>
+
+    <!-- Ночное небо: звёзды и полумесяц -->
+    <svg class="night-celestial" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.44" />
+          <stop offset="100%" stop-color="#fef9c3" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="965" cy="128" r="88" fill="url(#moonHalo)" />
+      <path
+        d="M982 88 C950 92 928 122 934 154 C940 184 969 204 1000 198 C972 192 956 168 958 140 C960 116 970 98 982 88 Z"
+        fill="#fef3c7"
+        opacity="0.93"
+      />
+      <g fill="#e2e8f0">
+        <circle class="twinkle-star" cx="110" cy="86" r="2.2" />
+        <circle class="twinkle-star" cx="215" cy="148" r="1.6" />
+        <circle class="twinkle-star" cx="290" cy="64" r="2.5" />
+        <circle class="twinkle-star" cx="412" cy="115" r="1.8" />
+        <circle class="twinkle-star" cx="518" cy="54" r="2.1" />
+        <circle class="twinkle-star" cx="628" cy="126" r="1.6" />
+        <circle class="twinkle-star" cx="715" cy="72" r="2.4" />
+        <circle class="twinkle-star" cx="812" cy="142" r="1.9" />
+        <circle class="twinkle-star" cx="1075" cy="94" r="2.2" />
+        <circle class="twinkle-star" cx="1135" cy="176" r="1.7" />
+        <circle class="twinkle-star" cx="165" cy="222" r="1.4" />
+        <circle class="twinkle-star" cx="458" cy="198" r="1.5" />
+        <circle class="twinkle-star" cx="764" cy="215" r="1.4" />
+      </g>
+    </svg>
+
+    <!-- Восходящее большое улыбающееся солнце с вращающимися лучами -->
+    <div class="day-sun-layer" aria-hidden="true">
+      <div class="sun-anchor">
+        <svg class="sun-rays-svg" viewBox="0 0 600 600">
+          <defs>
+            <radialGradient id="rayFade" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.68" />
+              <stop offset="52%" stop-color="#fde047" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <g fill="url(#rayFade)">
+            <polygon points="300,300 278,0 322,0" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(30 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(60 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(90 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(120 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(150 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(180 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(210 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(240 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(270 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(300 300 300)" />
+            <polygon points="300,300 278,0 322,0" transform="rotate(330 300 300)" />
+          </g>
+        </svg>
+        <div class="sun-core">
+          <!-- Добрая улыбка солнышка -->
+          <svg class="sun-face-svg" viewBox="0 0 100 100" fill="none">
+            <path d="M28 43 Q34 35 40 43" stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+            <path d="M60 43 Q66 35 72 43" stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+            <circle cx="24" cy="54" r="6" fill="#fb923c" opacity="0.45" />
+            <circle cx="76" cy="54" r="6" fill="#fb923c" opacity="0.45" />
+            <path d="M35 58 Q50 74 65 58" stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Пушистые белые облака -->
+    <div class="clouds-layer" aria-hidden="true">
+      <svg class="cloud cloud-1" viewBox="0 0 220 90">
+        <path d="M36 74 H184 C200 74 210 64 210 52 C210 40 200 31 186 31 C182 15 166 6 148 8 C136 2 118 2 106 12 C94 6 76 12 70 26 C52 24 34 34 30 48 C18 49 12 57 12 64 C12 70 22 74 36 74 Z" fill="#ffffff" />
+      </svg>
+      <svg class="cloud cloud-2" viewBox="0 0 200 84">
+        <path d="M32 68 H168 C182 68 190 59 190 48 C190 38 180 30 168 30 C162 16 146 8 130 12 C116 4 94 8 86 22 C70 20 56 30 52 44 C38 44 26 52 26 60 C26 65 28 68 32 68 Z" fill="#ffffff" />
+      </svg>
+      <svg class="cloud cloud-3" viewBox="0 0 180 76">
+        <path d="M26 62 H152 C164 62 170 54 170 46 C170 37 161 30 150 30 C145 18 131 12 117 16 C106 10 88 14 82 26 C68 24 54 32 50 44 C36 44 24 50 24 57 C24 60 25 62 26 62 Z" fill="#ffffff" />
+      </svg>
+    </div>
+
+    <!-- Задний Canvas для залповых фейерверков в небе за домиком -->
+    <canvas id="skyFireworksCanvas" aria-hidden="true"></canvas>
+
+    <!-- Летящие птички -->
+    <div class="birds-layer" aria-hidden="true">
+      <svg class="bird-flock" viewBox="0 0 160 80" fill="none" stroke="#1e3a5f" stroke-width="2.6" stroke-linecap="round">
+        <g class="bird-wing">
+          <path d="M18 34 Q27 22 36 32 Q45 22 54 34" />
+        </g>
+        <g class="bird-wing" style="animation-delay: -0.2s">
+          <path d="M74 22 Q82 12 90 21 Q98 12 106 22" />
+        </g>
+        <g class="bird-wing" style="animation-delay: -0.35s">
+          <path d="M112 48 Q119 40 126 47 Q133 40 140 48" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- ======================================================================
+         ВЕКТОРНАЯ ИЛЛЮСТРАЦИЯ ОЧЕНЬ СТАРОГО ДОМА, ХОЛМОВ, ДЕРЕВА И ЦВЕТОВ
+         ====================================================================== -->
+    <div class="landscape-wrap" aria-hidden="true">
+      <svg class="house-svg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5e8c61" />
+            <stop offset="100%" stop-color="#3c6647" />
+          </linearGradient>
+          <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6fa85b" />
+            <stop offset="100%" stop-color="#3e6b3d" />
+          </linearGradient>
+          <linearGradient id="woodWall" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#9e7b5b" />
+            <stop offset="55%" stop-color="#846246" />
+            <stop offset="100%" stop-color="#684a34" />
+          </linearGradient>
+          <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5e4942" />
+            <stop offset="100%" stop-color="#3f302b" />
+          </linearGradient>
+          <radialGradient id="warmWindow" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="#fffbeb" />
+            <stop offset="55%" stop-color="#fde047" />
+            <stop offset="100%" stop-color="#f59e0b" />
+          </radialGradient>
+          <linearGradient id="pathStone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d6c5a9" />
+            <stop offset="100%" stop-color="#a89476" />
+          </linearGradient>
+        </defs>
+
+        <!-- Дальние и ближние холмы -->
+        <path d="M-40 535 Q230 430 520 495 T1240 480 L1240 760 L-40 760 Z" fill="url(#hillFar)" />
+        <path d="M-40 570 Q340 495 620 535 T1240 525 L1240 760 L-40 760 Z" fill="url(#hillNear)" />
+
+        <!-- Старое корявое дерево слева от дома -->
+        <g id="oldTree">
+          <path
+            d="M285 570 C278 510 264 468 250 422 C232 396 196 382 162 384 C194 374 226 378 248 394 C244 356 226 324 196 298 C230 314 252 340 266 376 C284 344 316 322 352 316 C320 334 294 358 282 394 C298 446 316 510 326 570 Z"
+            fill="#4a372a"
+          />
+          <g fill="#4c7a49" opacity="0.92">
+            <circle cx="176" cy="364" r="36" />
+            <circle cx="212" cy="306" r="44" />
+            <circle cx="268" cy="296" r="52" />
+            <circle cx="328" cy="316" r="40" />
+            <circle cx="242" cy="350" r="38" />
+          </g>
+          <g fill="#6ba359" opacity="0.55">
+            <circle cx="256" cy="282" r="32" />
+            <circle cx="312" cy="304" r="24" />
+            <circle cx="204" cy="295" r="22" />
+          </g>
+        </g>
+
+        <!-- Старое дерево справа на фоне -->
+        <g opacity="0.9">
+          <path d="M900 562 C906 512 914 475 934 440 C954 418 982 408 1006 410 C978 418 954 432 940 456 C948 492 942 528 938 562 Z" fill="#4a372a" />
+          <circle cx="942" cy="414" r="42" fill="#4b7748" />
+          <circle cx="988" cy="424" r="34" fill="#588a50" />
+          <circle cx="904" cy="434" r="30" fill="#41693e" />
+        </g>
+
+        <!-- Покосившийся деревенский заборчик -->
+        <g fill="#6d513a" stroke="#453020" stroke-width="2">
+          <rect x="60" y="520" width="18" height="68" rx="3" transform="rotate(-4 69 554)" />
+          <rect x="96" y="522" width="18" height="66" rx="3" transform="rotate(3 105 555)" />
+          <rect x="132" y="518" width="18" height="70" rx="3" transform="rotate(-2 141 553)" />
+          <rect x="168" y="523" width="18" height="65" rx="3" transform="rotate(4 177 555)" />
+          <rect x="204" y="520" width="18" height="68" rx="3" transform="rotate(-3 213 554)" />
+          <rect x="52" y="542" width="182" height="10" rx="3" transform="rotate(-1 140 547)" />
+
+          <rect x="978" y="520" width="18" height="68" rx="3" transform="rotate(3 987 554)" />
+          <rect x="1014" y="523" width="18" height="65" rx="3" transform="rotate(-3 1023 555)" />
+          <rect x="1050" y="519" width="18" height="69" rx="3" transform="rotate(2 1059 553)" />
+          <rect x="1086" y="522" width="18" height="66" rx="3" transform="rotate(-4 1095 555)" />
+          <rect x="1122" y="520" width="18" height="68" rx="3" transform="rotate(2 1131 554)" />
+          <rect x="970" y="542" width="180" height="10" rx="3" transform="rotate(1 1060 547)" />
+        </g>
+
+        <!-- ОЧЕНЬ СТАРЫЙ СКАЗОЧНЫЙ ДОМ ПО ЦЕНТРУ -->
+        <g id="oldHouse">
+          <g class="chimney-smoke" fill="#ffffff">
+            <circle class="smoke-puff" cx="722" cy="238" r="14" />
+            <circle class="smoke-puff smoke-puff-2" cx="734" cy="212" r="18" />
+            <circle class="smoke-puff smoke-puff-3" cx="752" cy="186" r="22" />
+          </g>
+
+          <!-- Кривая кирпичная труба -->
+          <g transform="rotate(6 710 290)">
+            <polygon points="688,246 732,242 726,336 682,338" fill="#8b4d3f" stroke="#4a261e" stroke-width="3" />
+            <rect x="682" y="236" width="56" height="14" rx="4" fill="#6f392d" stroke="#4a261e" stroke-width="2.5" />
+            <line x1="690" y1="268" x2="728" y2="266" stroke="#5c2d23" stroke-width="2" />
+            <line x1="688" y1="292" x2="726" y2="290" stroke="#5c2d23" stroke-width="2" />
+            <line x1="708" y1="268" x2="707" y2="292" stroke="#5c2d23" stroke-width="2" />
+          </g>
+
+          <!-- Основной слегка перекошенный корпус дома -->
+          <polygon
+            points="434,376 764,370 752,556 446,558"
+            fill="url(#woodWall)"
+            stroke="#422e20"
+            stroke-width="3.5"
+            stroke-linejoin="round"
+          />
+
+          <g stroke="#543b28" stroke-width="2" opacity="0.55">
+            <line x1="436" y1="406" x2="762" y2="401" />
+            <line x1="438" y1="436" x2="760" y2="432" />
+            <line x1="440" y1="466" x2="758" y2="462" />
+            <line x1="442" y1="496" x2="756" y2="493" />
+            <line x1="444" y1="526" x2="754" y2="524" />
+          </g>
+
+          <!-- Мансардный фронтон -->
+          <polygon
+            points="418,382 598,242 782,374"
+            fill="#7d5d43"
+            stroke="#422e20"
+            stroke-width="3.5"
+            stroke-linejoin="round"
+          />
+
+          <!-- Просевшая черепичная крыша -->
+          <path
+            d="M388 394 Q492 318 596 226 Q702 308 812 382 L790 398 Q696 332 596 254 Q500 338 408 406 Z"
+            fill="url(#roofGrad)"
+            stroke="#2a1e1a"
+            stroke-width="3.5"
+            stroke-linejoin="round"
+          />
+          <path d="M448 358 Q465 364 480 344 Q496 350 510 326" fill="none" stroke="#785e54" stroke-width="2.5" opacity="0.55" />
+          <path d="M680 318 Q698 332 718 326 Q734 342 754 340" fill="none" stroke="#785e54" stroke-width="2.5" opacity="0.55" />
+          <ellipse cx="486" cy="336" rx="18" ry="6" fill="#5e8749" opacity="0.68" transform="rotate(-34 486 336)" />
+          <ellipse cx="708" cy="322" rx="15" ry="5" fill="#5e8749" opacity="0.62" transform="rotate(32 708 322)" />
+
+          <!-- Чердачное окошко -->
+          <g>
+            <circle cx="598" cy="318" r="24" fill="#232c45" stroke="#3f2b1d" stroke-width="5" />
+            <circle class="window-glow" cx="598" cy="318" r="21" fill="url(#warmWindow)" />
+            <line x1="598" y1="296" x2="598" y2="340" stroke="#3f2b1d" stroke-width="3" />
+            <line x1="576" y1="318" x2="620" y2="318" stroke="#3f2b1d" stroke-width="3" />
+          </g>
+
+          <!-- Левое окошко со ставнями -->
+          <g transform="rotate(-1.8 504 452)">
+            <rect x="454" y="420" width="22" height="66" rx="3" fill="#4f6b58" stroke="#2d3f33" stroke-width="2.5" />
+            <rect x="532" y="420" width="22" height="66" rx="3" fill="#4f6b58" stroke="#2d3f33" stroke-width="2.5" />
+            <rect x="478" y="420" width="52" height="66" rx="4" fill="#1e2740" stroke="#3f2b1d" stroke-width="4" />
+            <rect class="window-glow" x="480" y="422" width="48" height="62" rx="3" fill="url(#warmWindow)" />
+            <line x1="504" y1="420" x2="504" y2="486" stroke="#3f2b1d" stroke-width="3" />
+            <line x1="478" y1="452" x2="530" y2="452" stroke="#3f2b1d" stroke-width="3" />
+            <rect x="472" y="484" width="64" height="8" rx="3" fill="#4a3423" />
+          </g>
+
+          <!-- Правое окошко со ставнями -->
+          <g transform="rotate(1.6 694 448)">
+            <rect x="644" y="416" width="22" height="66" rx="3" fill="#4f6b58" stroke="#2d3f33" stroke-width="2.5" />
+            <rect x="722" y="416" width="22" height="66" rx="3" fill="#4f6b58" stroke="#2d3f33" stroke-width="2.5" />
+            <rect x="668" y="416" width="52" height="66" rx="4" fill="#1e2740" stroke="#3f2b1d" stroke-width="4" />
+            <rect class="window-glow" x="670" y="418" width="48" height="62" rx="3" fill="url(#warmWindow)" />
+            <line x1="694" y1="416" x2="694" y2="482" stroke="#3f2b1d" stroke-width="3" />
+            <line x1="668" y1="448" x2="720" y2="448" stroke="#3f2b1d" stroke-width="3" />
+            <rect x="662" y="480" width="64" height="8" rx="3" fill="#4a3423" />
+          </g>
+
+          <!-- Центральная дверь дома (отсюда вылетает надпись и бьёт фонтан конфетти!) -->
+          <g id="houseDoorway">
+            <polygon points="552,424 600,398 648,424" fill="#4e3b33" stroke="#2b1e19" stroke-width="3" />
+            <path d="M566 554 L566 460 Q600 432 634 460 L634 554 Z" fill="#2a1d17" stroke="#3f2b1d" stroke-width="4" />
+            <path class="door-warmth" d="M569 552 L569 462 Q600 437 631 462 L631 552 Z" fill="url(#warmWindow)" />
+            <path d="M569 552 L569 462 Q585 449 596 452 L596 544 Z" fill="#6b442a" stroke="#3b2415" stroke-width="2.5" />
+            <circle cx="589" cy="505" r="3" fill="#fbbf24" />
+          </g>
+
+          <!-- Каменный фундамент с мхом -->
+          <g fill="#7c7a74" stroke="#474642" stroke-width="2.5">
+            <rect x="440" y="544" width="46" height="22" rx="6" />
+            <rect x="484" y="546" width="42" height="20" rx="6" />
+            <rect x="524" y="545" width="40" height="21" rx="6" />
+            <rect x="636" y="545" width="42" height="21" rx="6" />
+            <rect x="676" y="546" width="44" height="20" rx="6" />
+            <rect x="718" y="543" width="42" height="23" rx="6" />
+          </g>
+          <ellipse cx="468" cy="552" rx="14" ry="5" fill="#5b8744" opacity="0.78" />
+          <ellipse cx="732" cy="554" rx="16" ry="6" fill="#5b8744" opacity="0.78" />
+        </g>
+
+        <!-- Мощёная тропинка -->
+        <path d="M560 562 L640 562 L735 760 L465 760 Z" fill="url(#pathStone)" opacity="0.86" />
+        <g fill="#bfb094" stroke="#8a795f" stroke-width="1.5" opacity="0.75">
+          <ellipse cx="598" cy="586" rx="22" ry="7" />
+          <ellipse cx="576" cy="612" rx="19" ry="7" />
+          <ellipse cx="622" cy="616" rx="21" ry="8" />
+          <ellipse cx="598" cy="648" rx="28" ry="9" />
+          <ellipse cx="564" cy="686" rx="26" ry="9" />
+          <ellipse cx="634" cy="692" rx="28" ry="10" />
+        </g>
+
+        <!-- Цветы вдоль тропинки и забора (распускаются в день!) -->
+        <g class="day-flowers">
+          <g class="flower">
+            <line x1="452" y1="612" x2="452" y2="594" stroke="#2f6f36" stroke-width="3" />
+            <circle cx="452" cy="591" r="6.5" fill="#fde047" />
+            <circle cx="452" cy="591" r="2.6" fill="#f97316" />
+          </g>
+          <g class="flower">
+            <line x1="422" y1="628" x2="418" y2="606" stroke="#2f6f36" stroke-width="3" />
+            <circle cx="418" cy="603" r="7" fill="#ffffff" />
+            <circle cx="418" cy="603" r="3" fill="#facc15" />
+          </g>
+          <g class="flower">
+            <line x1="484" y1="644" x2="486" y2="624" stroke="#2f6f36" stroke-width="3" />
+            <circle cx="486" cy="621" r="6.5" fill="#fb7185" />
+            <circle cx="486" cy="621" r="2.5" fill="#fef08a" />
+          </g>
+          <g class="flower">
+            <line x1="722" y1="618" x2="725" y2="598" stroke="#2f6f36" stroke-width="3" />
+            <circle cx="725" cy="595" r="7" fill="#ffffff" />
+            <circle cx="725" cy="595" r="3" fill="#facc15" />
+          </g>
+          <g class="flower">
+            <line x1="758" y1="636" x2="755" y2="614" stroke="#2f6f36" stroke-width="3" />
+            <circle cx="755" cy="611" r="6.5" fill="#fde047" />
+            <circle cx="755" cy="611" r="2.5" fill="#ea580c" />
+          </g>
+          <g class="flower">
+            <line x1="792" y1="610" x2="795" y2="590" stroke="#2f6f36" stroke-width="3" />
+            <circle cx="795" cy="587" r="6.5" fill="#f472b6" />
+            <circle cx="795" cy="587" r="2.5" fill="#fef08a" />
+          </g>
+          <g class="flower">
+            <line x1="352" y1="598" x2="350" y2="579" stroke="#2f6f36" stroke-width="3" />
+            <circle cx="350" cy="576" r="6.5" fill="#fb7185" />
+            <circle cx="350" cy="576" r="2.3" fill="#fef08a" />
+          </g>
+          <g class="flower">
+            <line x1="848" y1="596" x2="851" y2="578" stroke="#2f6f36" stroke-width="3" />
+            <circle cx="851" cy="575" r="7" fill="#ffffff" />
+            <circle cx="851" cy="575" r="2.6" fill="#facc15" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Лёгкий сумеречный туман -->
+    <div class="mist-layer" aria-hidden="true">
+      <div class="mist-band"></div>
+      <div class="mist-band mist-band-2"></div>
+    </div>
+
+    <!-- ======================================================================
+         ПЕРЕДНИЙ ПЛАН: ДВУСТВОРЧАТЫЕ 3D-ВОРОТА
+         ====================================================================== -->
+    <section class="gates-stage" aria-label="Старые двустворчатые ворота">
+      <div class="gate-frame">
+        <div id="crackLight" class="crack-light" aria-hidden="true"></div>
+
+        <!-- Левый каменный столб -->
+        <svg class="gate-pillar" viewBox="0 0 60 360" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="20" y="18" width="20" height="24" rx="4" fill="#334155" stroke="#1e293b" stroke-width="2" />
+          <rect class="pillar-lantern-glow" x="23" y="21" width="14" height="18" rx="2" fill="#fde047" />
+          <polygon points="15,20 30,6 45,20" fill="#1e293b" />
+          <rect x="4" y="42" width="52" height="16" rx="4" fill="#64748b" stroke="#334155" stroke-width="2.5" />
+          <rect x="8" y="58" width="44" height="296" rx="4" fill="#525d6b" stroke="#29313d" stroke-width="2.5" />
+          <g stroke="#333c48" stroke-width="2">
+            <line x1="8" y1="112" x2="52" y2="112" />
+            <line x1="8" y1="170" x2="52" y2="170" />
+            <line x1="8" y1="230" x2="52" y2="230" />
+            <line x1="8" y1="292" x2="52" y2="292" />
+            <line x1="30" y1="58" x2="30" y2="112" />
+            <line x1="22" y1="170" x2="22" y2="230" />
+            <line x1="36" y1="230" x2="36" y2="292" />
+          </g>
+          <ellipse cx="24" cy="346" rx="18" ry="8" fill="#4d7c42" opacity="0.78" />
+        </svg>
+
+        <!-- Кликабельный проём с 3D-створками ворот -->
+        <div
+          id="gateOpening"
+          class="gate-opening"
+          role="button"
+          tabindex="0"
+          aria-label="Старые ворота. Постучись и прокликай ворота, чтобы распахнуть их"
+        >
+          <!-- ЛЕВАЯ СТВОРКА -->
+          <div id="rattleLeft" class="gate-rattle-wrap">
+            <div id="gateLeft" class="gate-leaf gate-leaf-left">
+              <svg class="gate-face" viewBox="0 0 200 340" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="woodLeft" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#6b4e38" />
+                    <stop offset="50%" stop-color="#573d2b" />
+                    <stop offset="100%" stop-color="#402c1f" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M2 52 Q95 4 198 4 L198 336 L2 336 Z"
+                  fill="url(#woodLeft)"
+                  stroke="#281a12"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                />
+                <g stroke="#2d1e14" stroke-width="2.6">
+                  <line x1="42" y1="36" x2="42" y2="334" />
+                  <line x1="82" y1="22" x2="82" y2="334" />
+                  <line x1="122" y1="12" x2="122" y2="334" />
+                  <line x1="160" y1="6" x2="160" y2="334" />
+                </g>
+                <g stroke="#7c5c43" stroke-width="1.5" opacity="0.38" fill="none">
+                  <path d="M22 90 Q26 140 20 190" />
+                  <path d="M102 70 Q98 130 105 180" />
+                  <path d="M142 150 Q146 220 139 290" />
+                  <ellipse cx="62" cy="210" rx="5" ry="11" />
+                </g>
+                <rect x="6" y="84" width="188" height="18" rx="3" fill="#493323" stroke="#281a12" stroke-width="2.5" />
+                <rect x="6" y="254" width="188" height="18" rx="3" fill="#493323" stroke="#281a12" stroke-width="2.5" />
+                <path d="M2 86 H76 L88 93 L76 100 H2 Z" fill="#272c36" stroke="#11141a" stroke-width="2" />
+                <path d="M2 256 H76 L88 263 L76 270 H2 Z" fill="#272c36" stroke="#11141a" stroke-width="2" />
+                <g fill="#64748b">
+                  <circle cx="20" cy="93" r="3" />
+                  <circle cx="48" cy="93" r="3" />
+                  <circle cx="20" cy="263" r="3" />
+                  <circle cx="48" cy="263" r="3" />
+                </g>
+                <!-- Кованая щеколда и кольцо -->
+                <rect x="166" y="156" width="26" height="44" rx="8" fill="#232830" stroke="#0f1217" stroke-width="2" />
+                <rect x="168" y="138" width="30" height="9" rx="3" fill="#475569" stroke="#11141a" stroke-width="1.8" />
+                <circle cx="179" cy="184" r="14" fill="none" stroke="#94a3b8" stroke-width="4.5" />
+                <circle cx="179" cy="168" r="3.5" fill="#cbd5e1" />
+                <g class="gate-cobweb" stroke="#cbd5e1" stroke-width="1.2" fill="none" opacity="0.58">
+                  <line x1="6" y1="54" x2="64" y2="28" />
+                  <line x1="6" y1="54" x2="54" y2="74" />
+                  <line x1="6" y1="54" x2="36" y2="96" />
+                  <path d="M24 46 Q32 58 22 72" />
+                  <path d="M44 38 Q50 56 32 84" />
+                </g>
+              </svg>
+              <svg class="gate-face gate-face-back" viewBox="0 0 200 340" preserveAspectRatio="none">
+                <path d="M2 4 Q105 4 198 52 L198 336 L2 336 Z" fill="#4f3726" stroke="#281a12" stroke-width="4" />
+                <g stroke="#342317" stroke-width="2.4">
+                  <line x1="40" y1="8" x2="40" y2="334" />
+                  <line x1="80" y1="14" x2="80" y2="334" />
+                  <line x1="120" y1="24" x2="120" y2="334" />
+                  <line x1="160" y1="38" x2="160" y2="334" />
+                </g>
+                <rect x="6" y="84" width="188" height="18" rx="3" fill="#3e2a1c" stroke="#23170f" stroke-width="2" />
+                <rect x="6" y="254" width="188" height="18" rx="3" fill="#3e2a1c" stroke="#23170f" stroke-width="2" />
+                <line x1="18" y1="100" x2="184" y2="256" stroke="#3e2a1c" stroke-width="14" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- ПРАВАЯ СТВОРКА -->
+          <div id="rattleRight" class="gate-rattle-wrap">
+            <div id="gateRight" class="gate-leaf gate-leaf-right">
+              <svg class="gate-face" viewBox="0 0 200 340" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="woodRight" x1="1" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6b4e38" />
+                    <stop offset="50%" stop-color="#573d2b" />
+                    <stop offset="100%" stop-color="#402c1f" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M2 4 Q105 4 198 52 L198 336 L2 336 Z"
+                  fill="url(#woodRight)"
+                  stroke="#281a12"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                />
+                <g stroke="#2d1e14" stroke-width="2.6">
+                  <line x1="40" y1="6" x2="40" y2="334" />
+                  <line x1="78" y1="12" x2="78" y2="334" />
+                  <line x1="118" y1="22" x2="118" y2="334" />
+                  <line x1="158" y1="36" x2="158" y2="334" />
+                </g>
+                <g stroke="#7c5c43" stroke-width="1.5" opacity="0.38" fill="none">
+                  <path d="M58 64 Q54 134 62 198" />
+                  <path d="M136 114 Q142 184 132 252" />
+                  <ellipse cx="98" cy="142" rx="4.5" ry="10" />
+                </g>
+                <rect x="6" y="84" width="188" height="18" rx="3" fill="#493323" stroke="#281a12" stroke-width="2.5" />
+                <rect x="6" y="254" width="188" height="18" rx="3" fill="#493323" stroke="#281a12" stroke-width="2.5" />
+                <path d="M198 86 H124 L112 93 L124 100 H198 Z" fill="#272c36" stroke="#11141a" stroke-width="2" />
+                <path d="M198 256 H124 L112 263 L124 270 H198 Z" fill="#272c36" stroke="#11141a" stroke-width="2" />
+                <g fill="#64748b">
+                  <circle cx="180" cy="93" r="3" />
+                  <circle cx="152" cy="93" r="3" />
+                  <circle cx="180" cy="263" r="3" />
+                  <circle cx="152" cy="263" r="3" />
+                </g>
+                <rect x="8" y="156" width="26" height="44" rx="8" fill="#232830" stroke="#0f1217" stroke-width="2" />
+                <rect x="2" y="138" width="28" height="9" rx="3" fill="#475569" stroke="#11141a" stroke-width="1.8" />
+                <circle cx="21" cy="184" r="14" fill="none" stroke="#94a3b8" stroke-width="4.5" />
+                <circle cx="21" cy="168" r="3.5" fill="#cbd5e1" />
+                <circle cx="21" cy="212" r="4" fill="#11141a" />
+                <polygon points="19,213 23,213 24,224 18,224" fill="#11141a" />
+              </svg>
+              <svg class="gate-face gate-face-back" viewBox="0 0 200 340" preserveAspectRatio="none">
+                <path d="M2 52 Q95 4 198 4 L198 336 L2 336 Z" fill="#4f3726" stroke="#281a12" stroke-width="4" />
+                <g stroke="#342317" stroke-width="2.4">
+                  <line x1="40" y1="38" x2="40" y2="334" />
+                  <line x1="80" y1="24" x2="80" y2="334" />
+                  <line x1="120" y1="14" x2="120" y2="334" />
+                  <line x1="160" y1="8" x2="160" y2="334" />
+                </g>
+                <rect x="6" y="84" width="188" height="18" rx="3" fill="#3e2a1c" stroke="#23170f" stroke-width="2" />
+                <rect x="6" y="254" width="188" height="18" rx="3" fill="#3e2a1c" stroke="#23170f" stroke-width="2" />
+                <line x1="182" y1="100" x2="16" y2="256" stroke="#3e2a1c" stroke-width="14" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правый каменный столб -->
+        <svg class="gate-pillar" viewBox="0 0 60 360" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="20" y="18" width="20" height="24" rx="4" fill="#334155" stroke="#1e293b" stroke-width="2" />
+          <rect class="pillar-lantern-glow" x="23" y="21" width="14" height="18" rx="2" fill="#fde047" />
+          <polygon points="15,20 30,6 45,20" fill="#1e293b" />
+          <rect x="4" y="42" width="52" height="16" rx="4" fill="#64748b" stroke="#334155" stroke-width="2.5" />
+          <rect x="8" y="58" width="44" height="296" rx="4" fill="#525d6b" stroke="#29313d" stroke-width="2.5" />
+          <g stroke="#333c48" stroke-width="2">
+            <line x1="8" y1="112" x2="52" y2="112" />
+            <line x1="8" y1="170" x2="52" y2="170" />
+            <line x1="8" y1="230" x2="52" y2="230" />
+            <line x1="8" y1="292" x2="52" y2="292" />
+            <line x1="28" y1="58" x2="28" y2="112" />
+            <line x1="36" y1="170" x2="36" y2="230" />
+            <line x1="22" y1="230" x2="22" y2="292" />
+          </g>
+          <ellipse cx="36" cy="346" rx="18" ry="8" fill="#4d7c42" opacity="0.78" />
+        </svg>
+      </div>
+
+      <!-- Приглашение постучаться и прогресс на 6 кликов -->
+      <div class="gate-hint-wrap">
+        <div id="hintPill" class="hint-pill">
+          <span>🚪</span>
+          <span id="hintLabel">Постучись — прокликай ворота!</span>
+        </div>
+        <div id="progressDots" class="progress-dots" aria-hidden="true">
+          <span class="p-dot"></span>
+          <span class="p-dot"></span>
+          <span class="p-dot"></span>
+          <span class="p-dot"></span>
+          <span class="p-dot"></span>
+          <span class="p-dot"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слой расходящихся ударных колец света -->
+    <div id="shockwaveLayer" class="shockwave-layer" aria-hidden="true"></div>
+
+    <!-- Вылетающая из дома праздничная надпись «Го вместе побухаем» -->
+    <div class="flyout-stage" aria-hidden="false">
+      <div id="flyoutBanner" class="flyout-banner">
+        <div class="flyout-float">
+          <div class="headline-halo" aria-hidden="true"></div>
+          <span class="orbit-decor orbit-beer-left" aria-hidden="true">🍻</span>
+          <span class="orbit-decor orbit-spark-1" aria-hidden="true">✨</span>
+          <h1 class="headline-text">Го вместе<br />побухаем</h1>
+          <div class="headline-sub">🥂 Повод найдётся, главное — мы! 🎉</div>
+          <span class="orbit-decor orbit-spark-2" aria-hidden="true">⭐</span>
+          <span class="orbit-decor orbit-beer-right" aria-hidden="true">🍻</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вспышка-акцент «ТЫДЫЩ! ✨💥» -->
+    <div class="tydysh-stage" aria-hidden="true">
+      <div id="tydyshBadge" class="tydysh-badge">ТЫДЫЩ! ✨💥</div>
+    </div>
+
+    <!-- Золотая вспышка при открытии -->
+    <div id="sunFlash" class="sun-flash" aria-hidden="true"></div>
+
+    <!-- Передний Canvas: салют, конфетти, серпантин, звёздочки, искры, смайлы -->
+    <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+    <!-- Лёгкая подсказка наверху днём -->
+    <div class="sky-tap-tip" aria-hidden="true">🎆 Кликай по небу — запускай салют!</div>
+
+    <!-- Радостный тост при нажатии «Я в деле!» -->
+    <div id="cheerToast" class="cheer-toast" role="status" aria-live="polite">
+      Красава! Тогда собираемся! 🍻
+    </div>
+
+    <!-- Нижние праздничные кнопки после раскрытия -->
+    <div class="bottom-actions">
+      <button id="yesActionBtn" type="button" class="pill-btn pill-btn-primary">
+        <span>🍻</span>
+        <span>Я в деле!</span>
+      </button>
+      <button id="moreTydyshBtn" type="button" class="pill-btn pill-btn-boom">
+        <span>💥</span>
+        <span>Ещё тыдыщ!</span>
+      </button>
+      <button id="resetGateBtn" type="button" class="pill-btn pill-btn-secondary">
+        <span>🔄</span>
+        <span>Закрыть ворота</span>
+      </button>
+    </div>
+
+    <!-- Компактная кнопка звука -->
+    <button
+      id="soundBtn"
+      type="button"
+      class="sound-btn"
+      title="Включить или выключить звук"
+      aria-label="Переключить звук"
+    >
+      🔊
+    </button>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. КОНФИГУРАЦИЯ И СОСТОЯНИЕ ОТКРЫТКИ
+     * ============================================================================
+     */
+    const REQUIRED_CLICKS = 6;
+    const CLICK_ANGLES = [0, 7, 14, 22, 31, 41];
+    const CLICK_WORDS = [
+      'Скрип...',
+      'Туго идут!',
+      'О, поддаются!',
+      'Уже свет видно!',
+      'Ещё разок!',
+    ];
+    const CHEER_MESSAGES = [
+      'Красава! Тогда собираемся! 🍻🎆',
+      'Вот это настрой! Вечер будет легендарным! ✨🥂',
+      'Тыдыщ! Первый тост за нашу встречу! 🎉🍻',
+      'Договорились! Запасаем лёд и хорошее настроение! 🧊✨',
+    ];
+    const TYDYSH_VARIANTS = ['ТЫДЫЩ! ✨💥', 'БАМ-ТЫДЫЩ! 🎆✨', 'МЕГА-ТЫДЫЩ! 💥🍻'];
+
+    const state = {
+      clicks: 0,
+      isOpen: false,
+      soundOn: true,
+      cheerIndex: 0,
+      tydyshIndex: 0,
+      lastClickTs: 0,
+      timers: [],
+      ambientFireworkInterval: null,
+    };
+
+    const dom = {
+      scene: document.getElementById('scene'),
+      gateOpening: document.getElementById('gateOpening'),
+      gateLeft: document.getElementById('gateLeft'),
+      gateRight: document.getElementById('gateRight'),
+      rattleLeft: document.getElementById('rattleLeft'),
+      rattleRight: document.getElementById('rattleRight'),
+      crackLight: document.getElementById('crackLight'),
+      hintLabel: document.getElementById('hintLabel'),
+      progressDots: Array.from(document.querySelectorAll('#progressDots .p-dot')),
+      sunFlash: document.getElementById('sunFlash'),
+      shockwaveLayer: document.getElementById('shockwaveLayer'),
+      tydyshBadge: document.getElementById('tydyshBadge'),
+      yesActionBtn: document.getElementById('yesActionBtn'),
+      moreTydyshBtn: document.getElementById('moreTydyshBtn'),
+      resetGateBtn: document.getElementById('resetGateBtn'),
+      cheerToast: document.getElementById('cheerToast'),
+      soundBtn: document.getElementById('soundBtn'),
+    };
+
+    function schedule(fn, delay) {
+      const id = setTimeout(() => {
+        const idx = state.timers.indexOf(id);
+        if (idx !== -1) state.timers.splice(idx, 1);
+        fn();
+      }, delay);
+      state.timers.push(id);
+      return id;
+    }
+
+    function clearScheduledTimers() {
+      state.timers.forEach((id) => clearTimeout(id));
+      state.timers = [];
+      if (state.ambientFireworkInterval) {
+        clearInterval(state.ambientFireworkInterval);
+        state.ambientFireworkInterval = null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2. ПРОЦЕДУРНЫЙ ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API)
+     *    - стук и скрип старых ворот
+     *    - воздушный взмах и волшебная арфа рассвета
+     *    - радостная фанфара-трубы («та-да-да-ДАААМ!») + сочный «ТЫ-ДЫЩ!»
+     *      (барабан, басовый бум, звонкая тарелка крэш и колокольчики)
+     *    - реалистичные звуки фейерверков: свист ракеты, мягкий бум, треск искр
+     *    - хрустальный звон бокалов
+     * ============================================================================
+     */
+    const Sound = (() => {
+      let ctx = null;
+      let sharedNoiseBuffer = null;
+
+      function ensureCtx() {
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+          if (!sharedNoiseBuffer && ctx) {
+            const len = Math.floor(ctx.sampleRate * 1.4);
+            sharedNoiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+            const ch = sharedNoiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              ch[i] = Math.random() * 2 - 1;
+            }
+          }
+          return ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // 1. Стук дерева и ржавый скрип петель ворот (клики 1..5)
+      function playGateCreak(step) {
+        if (!state.soundOn) return;
+        const audio = ensureCtx();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime;
+
+          // Глухой деревянный стук
+          const knockOsc = audio.createOscillator();
+          const knockGain = audio.createGain();
+          knockOsc.type = 'triangle';
+          knockOsc.frequency.setValueAtTime(148 + step * 11, now);
+          knockOsc.frequency.exponentialRampToValueAtTime(52, now + 0.085);
+
+          knockGain.gain.setValueAtTime(0.001, now);
+          knockGain.gain.linearRampToValueAtTime(0.25, now + 0.008);
+          knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+          knockOsc.connect(knockGain);
+          knockGain.connect(audio.destination);
+          knockOsc.start(now);
+          knockOsc.stop(now + 0.11);
+
+          // Скрип петель
+          const baseFreq = 265 + step * 52;
+          const filter = audio.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(baseFreq * 2.1, now + 0.025);
+          filter.Q.setValueAtTime(7.5, now + 0.025);
+
+          const creakGain = audio.createGain();
+          creakGain.gain.setValueAtTime(0.0001, now + 0.025);
+          creakGain.gain.linearRampToValueAtTime(0.11, now + 0.085);
+          creakGain.gain.linearRampToValueAtTime(0.06, now + 0.2);
+          creakGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+          const oscA = audio.createOscillator();
+          const oscB = audio.createOscillator();
+          oscA.type = 'sawtooth';
+          oscB.type = 'sawtooth';
+
+          oscA.frequency.setValueAtTime(baseFreq, now + 0.025);
+          oscA.frequency.linearRampToValueAtTime(baseFreq * 1.24, now + 0.18);
+          oscA.frequency.linearRampToValueAtTime(baseFreq * 0.94, now + 0.33);
+
+          oscB.frequency.setValueAtTime(baseFreq * 1.03, now + 0.025);
+          oscB.frequency.linearRampToValueAtTime(baseFreq * 1.31, now + 0.19);
+          oscB.frequency.linearRampToValueAtTime(baseFreq * 0.99, now + 0.33);
+
+          oscA.connect(filter);
+          oscB.connect(filter);
+          filter.connect(creakGain);
+          creakGain.connect(audio.destination);
+
+          oscA.start(now + 0.025);
+          oscB.start(now + 0.025);
+          oscA.stop(now + 0.36);
+          oscB.stop(now + 0.36);
+        } catch (err) {}
+      }
+
+      // 2. Взмах ворот + восходящее глиссандо волшебной арфы
+      function playDayRevealHarp() {
+        if (!state.soundOn) return;
+        const audio = ensureCtx();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime;
+
+          // Воздушный взмах распахнутых створок
+          if (sharedNoiseBuffer) {
+            const noise = audio.createBufferSource();
+            noise.buffer = sharedNoiseBuffer;
+            const filter = audio.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(240, now);
+            filter.frequency.exponentialRampToValueAtTime(1550, now + 0.22);
+            filter.frequency.exponentialRampToValueAtTime(420, now + 0.42);
+            filter.Q.setValueAtTime(1.5, now);
+
+            const gain = audio.createGain();
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.2, now + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audio.destination);
+            noise.start(now);
+            noise.stop(now + 0.46);
+          }
+
+          // Быстрая переливающаяся арфа вверх (C major 9)
+          const harpNotes = [523.25, 587.33, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98, 2093.0];
+          harpNotes.forEach((freq, idx) => {
+            const t = now + 0.04 + idx * 0.048;
+            const osc = audio.createOscillator();
+            const over = audio.createOscillator();
+            const gain = audio.createGain();
+            const overGain = audio.createGain();
+
+            osc.type = 'triangle';
+            over.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            over.frequency.setValueAtTime(freq * 2, t);
+            overGain.gain.setValueAtTime(0.22, t);
+
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(0.1, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+
+            osc.connect(gain);
+            over.connect(overGain);
+            overGain.connect(gain);
+            gain.connect(audio.destination);
+
+            osc.start(t);
+            over.start(t);
+            osc.stop(t + 0.95);
+            over.stop(t + 0.95);
+          });
+        } catch (err) {}
+      }
+
+      // Вспомогательная «медная» нота фанфары (труба)
+      function playBrassNote(audio, freq, start, duration, volume) {
+        const osc1 = audio.createOscillator();
+        const osc2 = audio.createOscillator();
+        const filter = audio.createBiquadFilter();
+        const gain = audio.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, start);
+        osc2.frequency.setValueAtTime(freq * 1.004, start);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(freq * 2.2, start);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(freq * 6.5, 5200), start + 0.045);
+        filter.frequency.exponentialRampToValueAtTime(freq * 3.1, start + duration);
+        filter.Q.setValueAtTime(2.4, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(volume, start + 0.025);
+        gain.gain.setValueAtTime(volume * 0.85, start + Math.max(0.03, duration * 0.72));
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(audio.destination);
+
+        osc1.start(start);
+        osc2.start(start);
+        osc1.stop(start + duration + 0.03);
+        osc2.stop(start + duration + 0.03);
+      }
+
+      // 3. РАДОСТНАЯ ФАНФАРА («та-да-да-ДАААМ!») + СОЧНЫЙ ФИНАЛЬНЫЙ «ТЫ-ДЫЩ!»
+      function playTydyshFanfare(shortMode = false) {
+        if (!state.soundOn) return;
+        const audio = ensureCtx();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime;
+
+          // Часть А: Мажорная праздничная фанфара-трубы ("та-да-да-ДАААМ!")
+          const melody = shortMode
+            ? [
+                { f: 392.0, t: 0.0, d: 0.11, v: 0.09 },
+                { f: 523.25, t: 0.11, d: 0.11, v: 0.1 },
+                { f: 659.25, t: 0.22, d: 0.11, v: 0.11 },
+              ]
+            : [
+                { f: 392.0, t: 0.0, d: 0.13, v: 0.09 },   // Соль
+                { f: 523.25, t: 0.13, d: 0.13, v: 0.1 }, // До
+                { f: 659.25, t: 0.26, d: 0.13, v: 0.11 },// Ми
+              ];
+
+          melody.forEach((n) => playBrassNote(audio, n.f, now + n.t, n.d, n.v));
+
+          // Часть Б: "ТЫ-" — резкий ударный малый барабан/том перед кульминацией
+          const tyTime = now + (shortMode ? 0.31 : 0.38);
+          const tomOsc = audio.createOscillator();
+          const tomGain = audio.createGain();
+          tomOsc.type = 'triangle';
+          tomOsc.frequency.setValueAtTime(240, tyTime);
+          tomOsc.frequency.exponentialRampToValueAtTime(95, tyTime + 0.09);
+          tomGain.gain.setValueAtTime(0.001, tyTime);
+          tomGain.gain.linearRampToValueAtTime(0.24, tyTime + 0.008);
+          tomGain.gain.exponentialRampToValueAtTime(0.001, tyTime + 0.11);
+          tomOsc.connect(tomGain);
+          tomGain.connect(audio.destination);
+          tomOsc.start(tyTime);
+          tomOsc.stop(tyTime + 0.12);
+
+          // Часть В: "-ДЫЩ!" — аккорд фанфар + плотный басовый бум + тарелка крэш + колокольчики!
+          const dyshTime = tyTime + 0.11;
+
+          // Мощный праздничный мажорный аккорд труб (C5 + E5 + G5 + C6)
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            playBrassNote(audio, freq, dyshTime, 0.72, i === 3 ? 0.09 : 0.075);
+          });
+
+          // Плотный праздничный басовый бум (бочка)
+          const kickOsc = audio.createOscillator();
+          const kickGain = audio.createGain();
+          kickOsc.type = 'sine';
+          kickOsc.frequency.setValueAtTime(165, dyshTime);
+          kickOsc.frequency.exponentialRampToValueAtTime(38, dyshTime + 0.24);
+          kickGain.gain.setValueAtTime(0.001, dyshTime);
+          kickGain.gain.linearRampToValueAtTime(0.42, dyshTime + 0.01);
+          kickGain.gain.exponentialRampToValueAtTime(0.001, dyshTime + 0.42);
+          kickOsc.connect(kickGain);
+          kickGain.connect(audio.destination);
+          kickOsc.start(dyshTime);
+          kickOsc.stop(dyshTime + 0.45);
+
+          // Звонкая тарелка крэш (высокочастотный шипящий шум + металлические обертоны)
+          if (sharedNoiseBuffer) {
+            const crash = audio.createBufferSource();
+            crash.buffer = sharedNoiseBuffer;
+            const hp = audio.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(3800, dyshTime);
+
+            const crashGain = audio.createGain();
+            crashGain.gain.setValueAtTime(0.001, dyshTime);
+            crashGain.gain.linearRampToValueAtTime(0.22, dyshTime + 0.012);
+            crashGain.gain.exponentialRampToValueAtTime(0.0008, dyshTime + 1.05);
+
+            crash.connect(hp);
+            hp.connect(crashGain);
+            crashGain.connect(audio.destination);
+            crash.start(dyshTime);
+            crash.stop(dyshTime + 1.1);
+          }
+
+          // Перезвон искрящихся колокольчиков поверх «ДЫЩ!»
+          [1567.98, 2093.0, 2637.02, 3135.96].forEach((freq, idx) => {
+            const bt = dyshTime + 0.03 + idx * 0.055;
+            const bell = audio.createOscillator();
+            const bg = audio.createGain();
+            bell.type = 'sine';
+            bell.frequency.setValueAtTime(freq, bt);
+            bg.gain.setValueAtTime(0.0001, bt);
+            bg.gain.linearRampToValueAtTime(0.075, bt + 0.01);
+            bg.gain.exponentialRampToValueAtTime(0.0001, bt + 0.65);
+            bell.connect(bg);
+            bg.connect(audio.destination);
+            bell.start(bt);
+            bell.stop(bt + 0.7);
+          });
+        } catch (err) {}
+      }
+
+      // 4. Свист взлетающей ракеты салюта
+      function playRocketWhistle() {
+        if (!state.soundOn) return;
+        const audio = ensureCtx();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime;
+          const dur = 0.28 + Math.random() * 0.16;
+
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = 'sine';
+          const startFreq = 520 + Math.random() * 240;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(startFreq * 2.55, now + dur);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.035, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (err) {}
+      }
+
+      // 5. Мягкий глубокий хлопок-бум салюта + весёлый треск искр
+      function playFireworkBoom(intensity = 1, withCrackle = true) {
+        if (!state.soundOn) return;
+        const audio = ensureCtx();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime;
+
+          // Тёплый низкий бум
+          const boomOsc = audio.createOscillator();
+          const boomGain = audio.createGain();
+          boomOsc.type = 'sine';
+          boomOsc.frequency.setValueAtTime(118 + Math.random() * 26, now);
+          boomOsc.frequency.exponentialRampToValueAtTime(32, now + 0.24);
+
+          boomGain.gain.setValueAtTime(0.001, now);
+          boomGain.gain.linearRampToValueAtTime(0.18 * intensity, now + 0.01);
+          boomGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.3);
+
+          boomOsc.connect(boomGain);
+          boomGain.connect(audio.destination);
+          boomOsc.start(now);
+          boomOsc.stop(now + 0.34);
+
+          // Мягкий воздушный хлопок
+          if (sharedNoiseBuffer) {
+            const puff = audio.createBufferSource();
+            puff.buffer = sharedNoiseBuffer;
+            const lp = audio.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(980, now);
+            lp.frequency.exponentialRampToValueAtTime(180, now + 0.28);
+
+            const puffGain = audio.createGain();
+            puffGain.gain.setValueAtTime(0.001, now);
+            puffGain.gain.linearRampToValueAtTime(0.16 * intensity, now + 0.008);
+            puffGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
+
+            puff.connect(lp);
+            lp.connect(puffGain);
+            puffGain.connect(audio.destination);
+            puff.start(now);
+            puff.stop(now + 0.34);
+
+            // Весёлая россыпь треска-глиттера после взрыва
+            if (withCrackle) {
+              const pops = 4 + Math.floor(Math.random() * 4);
+              for (let i = 0; i < pops; i++) {
+                const pt = now + 0.12 + Math.random() * 0.32;
+                const crackle = audio.createBufferSource();
+                crackle.buffer = sharedNoiseBuffer;
+                const bp = audio.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.setValueAtTime(2400 + Math.random() * 2800, pt);
+                bp.Q.setValueAtTime(3, pt);
+
+                const cg = audio.createGain();
+                cg.gain.setValueAtTime(0.0001, pt);
+                cg.gain.linearRampToValueAtTime(0.045 * intensity, pt + 0.004);
+                cg.gain.exponentialRampToValueAtTime(0.0001, pt + 0.032);
+
+                crackle.connect(bp);
+                bp.connect(cg);
+                cg.connect(audio.destination);
+                crackle.start(pt);
+                crackle.stop(pt + 0.04);
+              }
+            }
+          }
+        } catch (err) {}
+      }
+
+      // 6. Нежный перезвон искр
+      const PENTATONIC = [1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0];
+      function playSparkleChime() {
+        if (!state.soundOn) return;
+        const audio = ensureCtx();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime;
+          const freq = PENTATONIC[Math.floor(Math.random() * PENTATONIC.length)];
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.075, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        } catch (err) {}
+      }
+
+      // 7. Хрустальный звон бокалов для «Я в деле!»
+      function playClink() {
+        if (!state.soundOn) return;
+        const audio = ensureCtx();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime;
+          [1920, 2860, 4120].forEach((freq, i) => {
+            const osc = audio.createOscillator();
+            const gain = audio.createGain();
+            osc.type = i === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.14 / (i + 1), now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
+            osc.connect(gain);
+            gain.connect(audio.destination);
+            osc.start(now);
+            osc.stop(now + 0.6);
+          });
+        } catch (err) {}
+      }
+
+      // 8. Закрытие ворот
+      function playGateClose() {
+        if (!state.soundOn) return;
+        const audio = ensureCtx();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(66, now + 0.16);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        } catch (err) {}
+      }
+
+      return {
+        playGateCreak,
+        playDayRevealHarp,
+        playTydyshFanfare,
+        playRocketWhistle,
+        playFireworkBoom,
+        playSparkleChime,
+        playClink,
+        playGateClose,
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * 3. ВЫСОКОПРОИЗВОДИТЕЛЬНЫЙ ДВУХСЛОЙНЫЙ ДВИЖОК САЛЮТОВ И КОНФЕТТИ (60 FPS)
+     *    - Задний слой (#skyFireworksCanvas): ракеты и шапки салюта за домиком
+     *    - Передний слой (#fxCanvas): передние салюты, пушки конфетти, серпантин,
+     *      золотые звёзды, боке, искры ворот и праздничные смайлы
+     * ============================================================================
+     */
+    const FX = (() => {
+      const skyCanvas = document.getElementById('skyFireworksCanvas');
+      const skyCtx = skyCanvas.getContext('2d');
+      const frontCanvas = document.getElementById('fxCanvas');
+      const frontCtx = frontCanvas.getContext('2d');
+
+      const MAX_PARTICLES = 950;
+      const PALETTES = [
+        ['#ff2e63', '#ff9a3c', '#fef08a', '#ffffff'],
+        ['#38bdf8', '#a855f7', '#f472b6', '#ffffff'],
+        ['#fde047', '#f59e0b', '#fb7185', '#fffbeb'],
+        ['#4ade80', '#22d3ee', '#fef08a', '#ffffff'],
+        ['#fb7185', '#facc15', '#38bdf8', '#c084fc'],
+      ];
+      const WILLOW_COLORS = ['#fffbeb', '#fef08a', '#fde047', '#fbbf24', '#f59e0b'];
+      const FIREWORK_TYPES = ['peony', 'chrysanthemum', 'willow', 'doubleRing', 'starShape', 'glitter'];
+
+      let w = 0;
+      let h = 0;
+      let rockets = [];
+      let particles = [];
+      let ambientSparkles = [];
+      let rafId = null;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+
+        [skyCanvas, frontCanvas].forEach((c) => {
+          c.width = Math.floor(w * dpr);
+          c.height = Math.floor(h * dpr);
+        });
+        skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        frontCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function pushParticle(p) {
+        if (particles.length >= MAX_PARTICLES) {
+          particles.shift();
+        }
+        particles.push(p);
+      }
+
+      // Рисование 4-лучевой звёздочки
+      function drawFourPointStar(ctx, x, y, size, rotation, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = color;
+        ctx.shadowBlur = size * 1.1;
+        ctx.shadowColor = color;
+        ctx.beginPath();
+        const inner = size * 0.24;
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? size : inner;
+          const a = (i * Math.PI) / 4;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Пыль и золотые искорки на кликах по воротам (1..5)
+      function spawnGateKnock(x, y, step) {
+        for (let i = 0; i < 12; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = Math.random() * 3.4 + 1.1;
+          pushParticle({
+            layer: 'front',
+            kind: 'dust',
+            x,
+            y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s - 1.2,
+            gravity: 0.12,
+            drag: 0.97,
+            size: Math.random() * 3.2 + 1.4,
+            color: Math.random() > 0.45 ? '#b49a7e' : '#9a5b32',
+            alpha: 0.85,
+            decay: 0.026 + Math.random() * 0.014,
+          });
+        }
+
+        const sparkCount = 6 + step * 3;
+        for (let i = 0; i < sparkCount; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = Math.random() * 5.2 + 1.6;
+          pushParticle({
+            layer: 'front',
+            kind: 'star',
+            x,
+            y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s - 1.9,
+            gravity: 0.08,
+            drag: 0.97,
+            size: Math.random() * 6 + 4,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.15,
+            color: Math.random() > 0.35 ? '#fef08a' : '#ffffff',
+            alpha: 1,
+            decay: 0.02 + Math.random() * 0.014,
+          });
+        }
+        start();
+      }
+
+      // Запуск светящейся ракеты салюта в заданную точку (x, y)
+      function launchRocket(options = {}) {
+        const layer = options.layer || (Math.random() > 0.45 ? 'sky' : 'front');
+        const targetX = options.targetX !== undefined ? options.targetX : w * (0.12 + Math.random() * 0.76);
+        const targetY = options.targetY !== undefined ? options.targetY : h * (0.1 + Math.random() * 0.34);
+        const startX = options.startX !== undefined ? options.startX : targetX + (Math.random() - 0.5) * (w * 0.22);
+        const startY = options.startY !== undefined ? options.startY : h + 12;
+
+        const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        const type = options.type || FIREWORK_TYPES[Math.floor(Math.random() * FIREWORK_TYPES.length)];
+        const scale = options.scale || (0.88 + Math.random() * 0.42);
+        const frames = Math.max(20, Math.floor(24 + Math.random() * 14));
+
+        rockets.push({
+          layer,
+          x: startX,
+          y: startY,
+          vx: (targetX - startX) / frames,
+          vy: (targetY - startY) / frames,
+          age: 0,
+          maxAge: frames,
+          color: type === 'willow' ? '#fef08a' : palette[0],
+          palette,
+          type,
+          scale,
+          trail: [],
+          silent: Boolean(options.silent),
+        });
+
+        if (!options.silent && Math.random() < 0.78) {
+          Sound.playRocketWhistle();
+        }
+        start();
+      }
+
+      // Взрыв шапки салюта (6 богатых типов + повторные мини-взрывы)
+      function explodeFirework(x, y, type, palette, layer, scale = 1, silent = false) {
+        if (!silent) {
+          Sound.playFireworkBoom(Math.min(1.15, scale * 0.85), type !== 'willow');
+        }
+
+        // Яркая вспышка-ядро взрыва
+        pushParticle({
+          layer,
+          kind: 'flashDot',
+          x,
+          y,
+          vx: 0,
+          vy: 0,
+          gravity: 0,
+          drag: 1,
+          size: 38 * scale,
+          color: type === 'willow' ? '#fffbeb' : palette[0],
+          alpha: 0.92,
+          decay: 0.085,
+        });
+
+        if (type === 'peony' || type === 'chrysanthemum') {
+          const count = Math.floor((type === 'chrysanthemum' ? 56 : 44) * scale);
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+            const speed = (2.2 + Math.random() * 5.2) * scale;
+            const color = palette[Math.floor(Math.random() * palette.length)];
+            pushParticle({
+              layer,
+              kind: 'fwSpark',
+              x,
+              y,
+              px: x,
+              py: y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              gravity: type === 'chrysanthemum' ? 0.085 : 0.075,
+              drag: type === 'chrysanthemum' ? 0.968 : 0.955,
+              size: (type === 'chrysanthemum' ? 2.6 : 3.2) * (0.75 + Math.random() * 0.5),
+              color,
+              alpha: 1,
+              decay: 0.013 + Math.random() * 0.011,
+              twinkle: Math.random() > 0.55,
+              tailMult: type === 'chrysanthemum' ? 2.8 : 1.7,
+            });
+          }
+        } else if (type === 'willow') {
+          // Роскошная золотая ива с длинными спадающими нитями искр
+          const count = Math.floor(54 * scale);
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = (1.5 + Math.random() * 4.8) * scale;
+            const color = WILLOW_COLORS[Math.floor(Math.random() * WILLOW_COLORS.length)];
+            pushParticle({
+              layer,
+              kind: 'fwSpark',
+              x,
+              y,
+              px: x,
+              py: y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 0.8,
+              gravity: 0.11,
+              drag: 0.975,
+              size: 2.3 + Math.random() * 1.4,
+              color,
+              alpha: 1,
+              decay: 0.0085 + Math.random() * 0.006,
+              twinkle: true,
+              tailMult: 3.6,
+            });
+          }
+        } else if (type === 'doubleRing') {
+          // Двойное контрастное кольцо + звёздочки в центре
+          const outerCount = Math.floor(34 * scale);
+          const innerCount = Math.floor(20 * scale);
+          const cOuter = palette[0];
+          const cInner = palette[2] || '#fef08a';
+
+          for (let i = 0; i < outerCount; i++) {
+            const a = (Math.PI * 2 * i) / outerCount;
+            const speed = 5.4 * scale + (Math.random() - 0.5) * 0.4;
+            pushParticle({
+              layer,
+              kind: 'fwSpark',
+              x,
+              y,
+              px: x,
+              py: y,
+              vx: Math.cos(a) * speed,
+              vy: Math.sin(a) * speed,
+              gravity: 0.065,
+              drag: 0.96,
+              size: 3.1,
+              color: cOuter,
+              alpha: 1,
+              decay: 0.015,
+              twinkle: false,
+              tailMult: 2.1,
+            });
+          }
+          for (let i = 0; i < innerCount; i++) {
+            const a = (Math.PI * 2 * i) / innerCount;
+            const speed = 2.9 * scale;
+            pushParticle({
+              layer,
+              kind: 'fwSpark',
+              x,
+              y,
+              px: x,
+              py: y,
+              vx: Math.cos(a) * speed,
+              vy: Math.sin(a) * speed,
+              gravity: 0.06,
+              drag: 0.962,
+              size: 2.8,
+              color: cInner,
+              alpha: 1,
+              decay: 0.016,
+              twinkle: true,
+              tailMult: 1.8,
+            });
+          }
+        } else if (type === 'starShape') {
+          // Взрыв в форме яркой 5-лучевой звезды!
+          const points = 5;
+          const total = Math.floor(45 * scale);
+          const rotOffset = Math.random() * Math.PI * 2;
+          for (let i = 0; i < total; i++) {
+            const t = (i / total) * points * 2;
+            const seg = Math.floor(t);
+            const frac = t - seg;
+            const a1 = rotOffset + (seg * Math.PI) / points;
+            const a2 = rotOffset + ((seg + 1) * Math.PI) / points;
+            const r1 = seg % 2 === 0 ? 5.8 * scale : 2.5 * scale;
+            const r2 = (seg + 1) % 2 === 0 ? 5.8 * scale : 2.5 * scale;
+
+            const vx = (Math.cos(a1) * r1 * (1 - frac) + Math.cos(a2) * r2 * frac);
+            const vy = (Math.sin(a1) * r1 * (1 - frac) + Math.sin(a2) * r2 * frac);
+            pushParticle({
+              layer,
+              kind: i % 3 === 0 ? 'star' : 'fwSpark',
+              x,
+              y,
+              px: x,
+              py: y,
+              vx,
+              vy,
+              gravity: 0.065,
+              drag: 0.962,
+              size: i % 3 === 0 ? 6.5 : 3,
+              rot: Math.random() * Math.PI,
+              vRot: (Math.random() - 0.5) * 0.14,
+              color: i % 2 === 0 ? palette[0] : '#fef08a',
+              alpha: 1,
+              decay: 0.014,
+              twinkle: true,
+              tailMult: 2,
+            });
+          }
+        } else {
+          // 'glitter' — мерцающий треск-глиттер + повторные мини-взрывы!
+          const count = Math.floor(42 * scale);
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const s = (2 + Math.random() * 5.2) * scale;
+            pushParticle({
+              layer,
+              kind: 'fwSpark',
+              x,
+              y,
+              px: x,
+              py: y,
+              vx: Math.cos(a) * s,
+              vy: Math.sin(a) * s,
+              gravity: 0.075,
+              drag: 0.955,
+              size: 3.1,
+              color: i % 2 === 0 ? '#ffffff' : palette[Math.floor(Math.random() * palette.length)],
+              alpha: 1,
+              decay: 0.014 + Math.random() * 0.008,
+              twinkle: true,
+              tailMult: 1.9,
+              subBurst: i < 5 && scale > 0.8,
+            });
+          }
+        }
+      }
+
+      // Повторный мини-взрыв глиттера
+      function spawnMiniSubBurst(x, y, layer, color) {
+        for (let i = 0; i < 8; i++) {
+          const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
+          const s = 1.4 + Math.random() * 2;
+          pushParticle({
+            layer,
+            kind: 'fwSpark',
+            x,
+            y,
+            px: x,
+            py: y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            gravity: 0.08,
+            drag: 0.94,
+            size: 2.2,
+            color: i % 2 === 0 ? '#ffffff' : color,
+            alpha: 0.95,
+            decay: 0.032,
+            twinkle: true,
+            tailMult: 1.4,
+          });
+        }
+      }
+
+      // Пушки конфетти, серпантина и смайлов с обоих краёв экрана и из дверного проёма дома
+      function spawnConfettiCannons(power = 1) {
+        const colors = ['#fde047', '#fb923c', '#f43f5e', '#38bdf8', '#4ade80', '#c084fc', '#ffffff'];
+        const emojis = ['🍻', '🎉', '✨', '🥂', '⭐', '💥'];
+
+        const sources = [
+          { x: -10, y: h * 0.84, baseAngle: -Math.PI * 0.3, spread: 0.55 },        // Левая пушка
+          { x: w + 10, y: h * 0.84, baseAngle: -Math.PI * 0.7, spread: 0.55 },     // Правая пушка
+          { x: w * 0.5, y: h * 0.62, baseAngle: -Math.PI * 0.5, spread: 1.25 },    // Дверной проём дома
+        ];
+
+        sources.forEach((src, sIdx) => {
+          const count = Math.floor((sIdx === 2 ? 32 : 28) * power);
+          for (let i = 0; i < count; i++) {
+            const a = src.baseAngle + (Math.random() - 0.5) * src.spread;
+            const speed = (6.5 + Math.random() * 9.5) * (0.85 + power * 0.2);
+            const roll = Math.random();
+            const kind = roll < 0.22 ? 'streamer' : roll < 0.38 ? 'star' : 'confetti';
+
+            pushParticle({
+              layer: 'front',
+              kind,
+              x: src.x + (Math.random() - 0.5) * 26,
+              y: src.y + (Math.random() - 0.5) * 20,
+              vx: Math.cos(a) * speed,
+              vy: Math.sin(a) * speed,
+              gravity: kind === 'streamer' ? 0.14 : 0.18,
+              drag: 0.984,
+              w: Math.random() * 10 + 6,
+              h: Math.random() * 5 + 3.5,
+              size: Math.random() * 7 + 5,
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 0.24,
+              tilt: Math.random() * Math.PI * 2,
+              vTilt: 0.14 + Math.random() * 0.14,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              alpha: 1,
+              decay: 0.0065 + Math.random() * 0.005,
+            });
+          }
+        });
+
+        // Весёлые вылетающие смайлы 🍻🎉✨
+        const emojiCount = Math.floor(11 * power);
+        for (let i = 0; i < emojiCount; i++) {
+          const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+          const speed = 5.5 + Math.random() * 7.5;
+          pushParticle({
+            layer: 'front',
+            kind: 'emoji',
+            emoji: emojis[Math.floor(Math.random() * emojis.length)],
+            x: w * 0.5 + (Math.random() - 0.5) * (w * 0.35),
+            y: h * 0.62,
+            vx: Math.cos(a) * speed,
+            vy: Math.sin(a) * speed,
+            gravity: 0.15,
+            drag: 0.985,
+            size: Math.random() * 10 + 22,
+            rot: (Math.random() - 0.5) * 0.5,
+            vRot: (Math.random() - 0.5) * 0.08,
+            alpha: 1,
+            decay: 0.0085,
+          });
+        }
+        start();
+      }
+
+      // Взрыв золотого сияния и звёзд прямо из центра в момент рассвета / «ТЫДЫЩ!»
+      function spawnTydyshBurst(cx = w * 0.5, cy = h * 0.48) {
+        for (let i = 0; i < 55; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = Math.random() * 10.5 + 2.8;
+          pushParticle({
+            layer: 'front',
+            kind: i % 3 === 0 ? 'bokeh' : 'star',
+            x: cx + (Math.random() - 0.5) * 50,
+            y: cy + (Math.random() - 0.5) * 40,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s - 1.8,
+            gravity: i % 3 === 0 ? -0.015 : 0.075,
+            drag: 0.975,
+            size: Math.random() * 11 + 5,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.15,
+            color: ['#ffffff', '#fef08a', '#fde047', '#fb923c', '#f472b6'][Math.floor(Math.random() * 5)],
+            alpha: 1,
+            decay: 0.009 + Math.random() * 0.008,
+          });
+        }
+        start();
+      }
+
+      // Фоновое дневное сияние искр в воздухе
+      function initAmbientSparkles() {
+        ambientSparkles = [];
+        const count = Math.min(Math.max(Math.floor(w / 26), 24), 48);
+        for (let i = 0; i < count; i++) {
+          ambientSparkles.push({
+            x: Math.random() * w,
+            y: Math.random() * h * 0.88,
+            vy: -(Math.random() * 0.35 + 0.12),
+            vx: (Math.random() - 0.5) * 0.22,
+            size: Math.random() * 6 + 3,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.055 + 0.025,
+            isStar: Math.random() > 0.35,
+            color: Math.random() > 0.35 ? '#fffbeb' : '#fde047',
+          });
+        }
+        start();
+      }
+
+      function clearAll() {
+        rockets = [];
+        particles = [];
+        ambientSparkles = [];
+        skyCtx.clearRect(0, 0, w, h);
+        frontCtx.clearRect(0, 0, w, h);
+      }
+
+      function start() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      function loop() {
+        skyCtx.clearRect(0, 0, w, h);
+        frontCtx.clearRect(0, 0, w, h);
+
+        // 1. Фоновое мерцание дневных звёздочек
+        if (state.isOpen && ambientSparkles.length > 0) {
+          for (let i = 0; i < ambientSparkles.length; i++) {
+            const s = ambientSparkles[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.phase += s.speed;
+
+            if (s.y < -20) {
+              s.y = h * 0.92;
+              s.x = Math.random() * w;
+            }
+            if (s.x < -20) s.x = w + 15;
+            if (s.x > w + 20) s.x = -15;
+
+            const twinkle = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(s.phase));
+            if (s.isStar) {
+              drawFourPointStar(frontCtx, s.x, s.y, s.size * (0.65 + 0.45 * twinkle), s.phase * 0.25, s.color, twinkle * 0.85);
+            } else {
+              frontCtx.save();
+              frontCtx.globalAlpha = twinkle * 0.42;
+              frontCtx.fillStyle = s.color;
+              frontCtx.beginPath();
+              frontCtx.arc(s.x, s.y, s.size * 0.65, 0, Math.PI * 2);
+              frontCtx.fill();
+              frontCtx.restore();
+            }
+          }
+        }
+
+        // 2. Взлетающие ракеты салютов со сверкающими хвостами
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          const ctx = r.layer === 'sky' ? skyCtx : frontCtx;
+
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 10) r.trail.shift();
+
+          r.x += r.vx;
+          r.y += r.vy;
+          r.age += 1;
+
+          // Рисуем светящийся след ракеты
+          if (r.trail.length > 1) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            for (let t = 1; t < r.trail.length; t++) {
+              const p0 = r.trail[t - 1];
+              const p1 = r.trail[t];
+              const ratio = t / r.trail.length;
+              ctx.strokeStyle = ratio > 0.65 ? '#ffffff' : r.color;
+              ctx.globalAlpha = ratio * 0.88;
+              ctx.lineWidth = ratio * 3.8;
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.stroke();
+            }
+            // Яркая головка ракеты
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = r.color;
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          if (r.age >= r.maxAge) {
+            explodeFirework(r.x, r.y, r.type, r.palette, r.layer, r.scale, r.silent);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // 3. Все частицы салюта, конфетти, серпантина, звёзд и смайлов
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          const ctx = p.layer === 'sky' ? skyCtx : frontCtx;
+
+          p.px = p.x;
+          p.py = p.y;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= p.drag;
+          p.vy *= p.drag === 1 ? 1 : 0.992;
+          p.alpha -= p.decay;
+
+          // Повторный мини-взрыв для глиттера
+          if (p.subBurst && p.alpha < 0.42) {
+            p.subBurst = false;
+            spawnMiniSubBurst(p.x, p.y, p.layer, p.color);
+          }
+
+          if (p.alpha <= 0 || p.y > h + 110 || p.x < -120 || p.x > w + 120) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          if (p.kind === 'flashDot') {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha * 0.75);
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.45, p.color);
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            p.size *= 1.07;
+          } else if (p.kind === 'fwSpark') {
+            const flicker = p.twinkle && Math.random() < 0.25 ? 0.3 : 1;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha * flicker);
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = p.size;
+            ctx.lineCap = 'round';
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = p.color;
+            ctx.beginPath();
+            ctx.moveTo(p.x - p.vx * p.tailMult, p.y - p.vy * p.tailMult);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+
+            // Белая сердцевина для яркости днём
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (p.kind === 'dust') {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (p.kind === 'bokeh') {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha * 0.62);
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (p.kind === 'star') {
+            p.rot += p.vRot;
+            drawFourPointStar(ctx, p.x, p.y, p.size, p.rot, p.color, p.alpha);
+          } else if (p.kind === 'confetti') {
+            p.rot += p.vRot;
+            p.tilt += p.vTilt;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.scale(1, Math.max(0.2, Math.abs(Math.cos(p.tilt))));
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          } else if (p.kind === 'streamer') {
+            p.rot += p.vRot * 0.7;
+            p.tilt += p.vTilt;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            const wave = Math.sin(p.tilt) * 6;
+            ctx.beginPath();
+            ctx.moveTo(-10, 0);
+            ctx.quadraticCurveTo(-4, wave, 0, 0);
+            ctx.quadraticCurveTo(4, -wave, 10, 0);
+            ctx.stroke();
+            ctx.restore();
+          } else if (p.kind === 'emoji') {
+            p.rot += p.vRot;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.font = `${p.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(p.emoji, 0, 0);
+            ctx.restore();
+          }
+        }
+
+        if (rockets.length > 0 || particles.length > 0 || (state.isOpen && ambientSparkles.length > 0)) {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          rafId = null;
+        }
+      }
+
+      return {
+        resize,
+        spawnGateKnock,
+        launchRocket,
+        spawnConfettiCannons,
+        spawnTydyshBurst,
+        initAmbientSparkles,
+        clearAll,
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * 4. СЦЕНАРИЙ «ТЫДЫЩ!», МНОГОВОЛНОВЫЕ САЛЮТЫ И ВЗАИМОДЕЙСТВИЕ
+     * ============================================================================
+     */
+    // Тряска экрана + ударные кольца (золотое и радужное) + значок «ТЫДЫЩ! ✨💥»
+    function triggerTydyshShow({ shortSound = false, megaVolley = true } = {}) {
+      // 1. Сочная тряска экрана
+      dom.scene.classList.remove('is-shaking');
+      void dom.scene.offsetWidth;
+      dom.scene.classList.add('is-shaking');
+
+      // 2. Ударные кольца света
+      ['gold', 'rainbow'].forEach((cls) => {
+        const ring = document.createElement('div');
+        ring.className = `shockwave-ring ${cls}`;
+        dom.shockwaveLayer.appendChild(ring);
+        setTimeout(() => ring.remove(), 1300);
+      });
+
+      // 3. Мультяшно-праздничная вспышка «ТЫДЫЩ! ✨💥»
+      const label = TYDYSH_VARIANTS[state.tydyshIndex % TYDYSH_VARIANTS.length];
+      state.tydyshIndex += 1;
+      dom.tydyshBadge.textContent = label;
+      dom.tydyshBadge.classList.remove('pop');
+      void dom.tydyshBadge.offsetWidth;
+      dom.tydyshBadge.classList.add('pop');
+
+      // 4. Звук фанфар и сочного «ТЫ-ДЫЩ!»
+      Sound.playTydyshFanfare(shortSound);
+
+      // 5. Взрыв звёзд и пушки конфетти с обоих краёв + дверного проёма
+      FX.spawnTydyshBurst();
+      FX.spawnConfettiCannons(megaVolley ? 1.15 : 0.9);
+
+      // 6. Шквал разноцветных ракет-фейерверков волнами!
+      if (megaVolley) {
+        launchFireworkBarrage();
+      }
+    }
+
+    // Многоволновой грандиозный залп салюта (разные типы и слои глубины)
+    function launchFireworkBarrage() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      const waves = [
+        // Волна 1: три мощных симметричных салюта прямо на «ТЫДЫЩ!»
+        { delay: 0, x: w * 0.2, y: h * 0.22, type: 'peony', layer: 'sky', scale: 1.15 },
+        { delay: 90, x: w * 0.8, y: h * 0.22, type: 'chrysanthemum', layer: 'sky', scale: 1.15 },
+        { delay: 180, x: w * 0.5, y: h * 0.16, type: 'willow', layer: 'front', scale: 1.28 },
+
+        // Волна 2: двойные кольца и звёзды
+        { delay: 420, x: w * 0.34, y: h * 0.28, type: 'doubleRing', layer: 'front', scale: 1.12 },
+        { delay: 540, x: w * 0.68, y: h * 0.26, type: 'starShape', layer: 'front', scale: 1.18 },
+
+        // Волна 3: глиттер с повторными мини-взрывами и ещё одна золотая ива
+        { delay: 860, x: w * 0.16, y: h * 0.32, type: 'glitter', layer: 'sky', scale: 1.15 },
+        { delay: 980, x: w * 0.84, y: h * 0.31, type: 'glitter', layer: 'sky', scale: 1.15 },
+        { delay: 1120, x: w * 0.5, y: h * 0.21, type: 'chrysanthemum', layer: 'sky', scale: 1.3 },
+
+        // Волна 4: финальный дуплет
+        { delay: 1520, x: w * 0.28, y: h * 0.19, type: 'willow', layer: 'front', scale: 1.15 },
+        { delay: 1680, x: w * 0.72, y: h * 0.19, type: 'starShape', layer: 'sky', scale: 1.2 },
+      ];
+
+      waves.forEach((shot) => {
+        schedule(() => {
+          if (!state.isOpen) return;
+          FX.launchRocket({
+            targetX: shot.x,
+            targetY: shot.y,
+            type: shot.type,
+            layer: shot.layer,
+            scale: shot.scale,
+          });
+        }, shot.delay);
+      });
+    }
+
+    // Периодические фоновые праздничные салюты, чтобы праздник не затихал
+    function startAmbientFireworks() {
+      if (state.ambientFireworkInterval) clearInterval(state.ambientFireworkInterval);
+      state.ambientFireworkInterval = setInterval(() => {
+        if (!state.isOpen || document.hidden) return;
+        const count = Math.random() > 0.55 ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          schedule(() => {
+            if (!state.isOpen) return;
+            FX.launchRocket({
+              layer: Math.random() > 0.35 ? 'sky' : 'front',
+              scale: 0.85 + Math.random() * 0.35,
+            });
+          }, i * 320);
+        }
+      }, 2600);
+    }
+
+    // Всплывающая фраза рядом с местом клика по воротам
+    function showFloatingWord(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'click-pop-word';
+      el.textContent = text;
+      const safeX = Math.min(Math.max(x, 85), window.innerWidth - 85);
+      const safeY = Math.min(Math.max(y, 70), window.innerHeight - 90);
+      el.style.left = `${safeX}px`;
+      el.style.top = `${safeY}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 980);
+    }
+
+    function updateGateProgressUI() {
+      dom.progressDots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < state.clicks);
+      });
+
+      if (state.clicks > 0 && state.clicks < REQUIRED_CLICKS) {
+        const ratio = state.clicks / (REQUIRED_CLICKS - 1);
+        dom.crackLight.style.opacity = (0.3 + ratio * 0.7).toFixed(2);
+        dom.crackLight.style.width = `${6 + state.clicks * 8.5}px`;
+        dom.hintLabel.textContent =
+          state.clicks >= 4 ? 'Давай, последний рывок!' : `Прокликай ворота (${state.clicks}/${REQUIRED_CLICKS})`;
+      } else if (state.clicks === 0) {
+        dom.crackLight.style.opacity = '0';
+        dom.crackLight.style.width = '6px';
+        dom.hintLabel.textContent = 'Постучись — прокликай ворота!';
+      }
+    }
+
+    function triggerGateRattle() {
+      dom.rattleLeft.classList.remove('rattling-left');
+      dom.rattleRight.classList.remove('rattling-right');
+      void dom.rattleLeft.offsetWidth;
+      dom.rattleLeft.classList.add('rattling-left');
+      dom.rattleRight.classList.add('rattling-right');
+    }
+
+    // Клик по старым воротам (1..6)
+    function handleGateClick(e) {
+      if (state.isOpen) return;
+
+      const now = Date.now();
+      if (now - state.lastClickTs < 85) return;
+      state.lastClickTs = now;
+
+      let x = window.innerWidth / 2;
+      let y = window.innerHeight * 0.62;
+      if (e && typeof e.clientX === 'number' && e.clientX > 0) {
+        x = e.clientX;
+        y = e.clientY;
+      }
+
+      state.clicks += 1;
+
+      if (state.clicks < REQUIRED_CLICKS) {
+        const angle = CLICK_ANGLES[state.clicks] || 36;
+        dom.gateLeft.style.transform = `rotateY(${-angle}deg)`;
+        dom.gateRight.style.transform = `rotateY(${angle}deg)`;
+
+        triggerGateRattle();
+        updateGateProgressUI();
+        Sound.playGateCreak(state.clicks);
+        FX.spawnGateKnock(x, y, state.clicks);
+        showFloatingWord(x, y, CLICK_WORDS[state.clicks - 1] || 'Ещё!');
+      } else {
+        openGatesAndCelebrate();
+      }
+    }
+
+    // 6-Й КЛИК: РАСПАХИВАНИЕ ВОРОТ, МГНОВЕННЫЙ ДЕНЬ, ВЫЛЕТ НАДПИСИ, МОРЕ САЛЮТА И «ТЫДЫЩ!»
+    function openGatesAndCelebrate() {
+      state.isOpen = true;
+      updateGateProgressUI();
+
+      // Снимаем инлайновые углы, чтобы сработал резкий CSS-размах ±125°
+      dom.gateLeft.style.transform = '';
+      dom.gateRight.style.transform = '';
+
+      // Золотая вспышка света
+      dom.sunFlash.classList.remove('flash-go');
+      void dom.sunFlash.offsetWidth;
+      dom.sunFlash.classList.add('flash-go');
+
+      // Включаем солнечный день и вылет «Го вместе побухаем»
+      dom.scene.classList.add('is-day');
+      Sound.playDayRevealHarp();
+      FX.initAmbientSparkles();
+
+      // Сразу первые две ракеты взлетают за домом при открытии ворот
+      FX.launchRocket({ targetX: window.innerWidth * 0.26, targetY: window.innerHeight * 0.24, type: 'peony', layer: 'sky', scale: 1.1 });
+      FX.launchRocket({ targetX: window.innerWidth * 0.74, targetY: window.innerHeight * 0.24, type: 'willow', layer: 'sky', scale: 1.1 });
+
+      // В момент приземления надписи — МОЩНЫЙ РАДОСТНЫЙ «ТЫДЫЩ!» + ШКВАЛ САЛЮТОВ + КОНФЕТТИ
+      schedule(() => {
+        if (!state.isOpen) return;
+        triggerTydyshShow({ shortSound: false, megaVolley: true });
+      }, 540);
+
+      // Продолжаем радовать периодическими залпами салюта на фоне
+      schedule(() => {
+        if (state.isOpen) startAmbientFireworks();
+      }, 2800);
+    }
+
+    // Сброс обратно в сумеречную сцену с закрытыми воротами
+    function closeGatesAndReset() {
+      state.isOpen = false;
+      state.clicks = 0;
+
+      clearScheduledTimers();
+      Sound.playGateClose();
+      FX.clearAll();
+      hideCheerToast();
+
+      dom.scene.classList.remove('is-day', 'is-shaking');
+      dom.sunFlash.classList.remove('flash-go');
+      dom.tydyshBadge.classList.remove('pop');
+      dom.shockwaveLayer.innerHTML = '';
+
+      dom.gateLeft.style.transform = 'rotateY(0deg)';
+      dom.gateRight.style.transform = 'rotateY(0deg)';
+      updateGateProgressUI();
+    }
+
+    // Радостный тост-штамп для кнопки «Я в деле!»
+    let cheerTimer = null;
+    function showCheerToast() {
+      const msg = CHEER_MESSAGES[state.cheerIndex % CHEER_MESSAGES.length];
+      state.cheerIndex += 1;
+      dom.cheerToast.textContent = msg;
+      dom.cheerToast.classList.add('show');
+
+      clearTimeout(cheerTimer);
+      cheerTimer = setTimeout(hideCheerToast, 3200);
+    }
+
+    function hideCheerToast() {
+      clearTimeout(cheerTimer);
+      dom.cheerToast.classList.remove('show');
+    }
+
+    /**
+     * ============================================================================
+     * 5. ИНИЦИАЛИЗАЦИЯ И ОБРАБОТЧИКИ СОБЫТИЙ
+     * ============================================================================
+     */
+    function init() {
+      FX.resize();
+      updateGateProgressUI();
+
+      // Клик по воротам
+      dom.gateOpening.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleGateClick(e);
+      });
+
+      // Поддержка клавиатуры (Enter / Пробел)
+      dom.gateOpening.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleGateClick(null);
+        }
+      });
+
+      // Клик в любую точку неба после открытия — запускает туда новую ракету фейерверка со взрывом и звоном!
+      dom.scene.addEventListener('click', (e) => {
+        if (!state.isOpen) return;
+        if (e.target.closest('button')) return;
+
+        const targetX = e.clientX;
+        const targetY = Math.min(e.clientY, window.innerHeight * 0.72);
+        Sound.playSparkleChime();
+        FX.launchRocket({
+          startX: targetX + (Math.random() - 0.5) * 90,
+          startY: window.innerHeight + 10,
+          targetX,
+          targetY,
+          layer: Math.random() > 0.4 ? 'front' : 'sky',
+          scale: 1.05 + Math.random() * 0.25,
+        });
+      });
+
+      // Кнопка «🍻 Я в деле!» — звон бокалов + мега-залп + радостный «ТЫДЫЩ!» + тост
+      dom.yesActionBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        Sound.playClink();
+        showCheerToast();
+        triggerTydyshShow({ shortSound: true, megaVolley: true });
+      });
+
+      // Кнопка «💥 Ещё тыдыщ!» — мгновенная волна огромных салютов, конфетти, тряска и фанфарный «ТЫДЫЩ!»
+      dom.moreTydyshBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerTydyshShow({ shortSound: false, megaVolley: true });
+      });
+
+      // Кнопка «🔄 Закрыть ворота»
+      dom.resetGateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeGatesAndReset();
+      });
+
+      // Кнопка звука
+      dom.soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.soundOn = !state.soundOn;
+        dom.soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+        if (state.soundOn) Sound.playSparkleChime();
+      });
+
+      window.addEventListener('resize', FX.resize);
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
